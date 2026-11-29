@@ -1,667 +1,318 @@
-<!DOCTYPE html>
-<html lang="ru" data-theme="cdb" class="field-site">
+<!doctype html>
+<html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Тимофей · Веб-дизайн и разработка</title>
-<meta name="description" content="Тимофей, IT-специалист в «СЕТИ». Разрабатываю сайты, Telegram-ботов и Mini Apps. Подключаю формы, API и автоматизацию.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://toyotii.github.io/">
-<meta property="og:title" content="Тимофей · Веб-дизайн и разработка">
-<meta property="og:description" content="Тимофей, веб-дизайн и разработка. Интерфейсы, моушн, сайты, Telegram-боты и Mini Apps.">
-<meta property="og:image" content="https://toyotii.github.io/assets/og.png?v=20261108-scenes">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://toyotii.github.io/assets/og.png?v=20261108-scenes">
-<meta name="theme-color" content="#101813">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<script>
-  document.documentElement.classList.add('js');
-  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
-<link rel="stylesheet" href="assets/site.css?v=20261109-six-scenes">
-<link rel="stylesheet" href="assets/field.css?v=20261109-six-scenes">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050506">
+  <title>Тимофей - сайты, Telegram-боты и запуск в прод</title>
+  <meta name="description" content="Тимофей: веб-интерфейсы, Telegram-боты, Mini Apps и запуск на Linux/облаке в одних руках. Кейсы: СЕТЬ Лидеров, FitBro, CDB, ScrewSec.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="scene.js" defer></script>
+  <script src="site.js" defer></script>
 </head>
 <body>
-<div class="vignette" aria-hidden="true"></div>
-<div class="sun-glow" aria-hidden="true"></div>
-<div class="fog" aria-hidden="true"></div>
-<div class="flash" aria-hidden="true"></div>
-<canvas id="sky" aria-hidden="true"></canvas>
-<canvas id="grid" aria-hidden="true"></canvas>
-
-<a class="field-skip" href="#top" data-i18n="field.skip">К содержанию</a>
-<div class="screen">
-
-<nav>
-  <div class="wrap">
-    <a class="logo" href="#top" id="logo">
-      <svg viewBox="438 98 404 404" aria-hidden="true">
-        <g class="petals"><g transform="rotate(15 640 300)" fill="currentColor" style="color:var(--cream)">
+  <header class="site-header" id="top">
+    <a class="brand" href="#top" aria-label="Тимофей, в начало">
+      <svg class="mark" viewBox="438 98 404 404" width="22" height="22" aria-hidden="true">
+        <g transform="rotate(15 640 300)" fill="currentColor">
           <rect x="624" y="112" width="32" height="70" rx="16"/>
           <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(60 640 300)"/>
           <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(120 640 300)"/>
           <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(180 640 300)"/>
           <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(240 640 300)"/>
           <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(300 640 300)"/>
-        </g></g>
-        <circle cx="640" cy="300" r="96" fill="none" stroke="var(--accent)" stroke-width="26"/>
-        <circle cx="640" cy="300" r="34" fill="var(--accent)"/>
+        </g>
+        <circle cx="640" cy="300" r="96" fill="none" stroke="#E86A1A" stroke-width="26"/>
+        <circle cx="640" cy="300" r="34" fill="#E86A1A"/>
       </svg>
-      <span class="logo-name" data-i18n="field.wordmark">ТИМОФЕЙ</span>
+      <span>ТИМОФЕЙ</span>
     </a>
-    <ul class="nav-links">
-      <li><a href="#about" data-i18n="nav.about">ОБО МНЕ</a></li>
-      <li><a href="#projects" data-i18n="nav.projects">ПРОЕКТЫ</a></li>
-      <li><a href="#services" data-i18n="nav.services">УСЛУГИ</a></li>
-      <li><a href="#stack" data-i18n="nav.stack">СТЕК</a></li>
-      <li><a href="#resume" data-i18n="field.cv">Резюме ↓</a></li>
-      <li><a href="#contact" data-i18n="nav.contact">СВЯЗЬ</a></li>
-    </ul>
-    <div class="nav-tools">
-      <button class="tool" id="wx-btn" type="button" aria-expanded="false" aria-controls="wx-pop" title="Погода в Москве">
-        <span class="wx-icon" id="wx-icon" aria-hidden="true"></span><span id="wx-temp">MSK</span><span class="wx-temp-label" id="clock">--:--</span>
-      </button>
-      <button class="tool" id="theme-btn" type="button" aria-expanded="false" aria-controls="theme-pop" title="Тема" aria-label="Тема"><span class="swatch" aria-hidden="true"></span></button>
-      <button class="tool" id="lang-btn" type="button" aria-label="Переключить на английский">EN</button>
-      <button class="tool" id="term-btn" type="button" title="Терминал (~)" aria-label="Терминал">&gt;_</button>
-    </div>
-  </div>
-
-  <div class="panel pop pop-sm" id="theme-pop" hidden>
-    <div class="panel-bar"><span>TIM://theme</span><span data-i18n="ft.themes">ТЕМЫ</span></div>
-    <div class="pop-body themes" role="radiogroup" aria-label="Тема">
-      <button class="chip" type="button" role="radio" data-theme-set="cdb" aria-checked="true"><span class="swatch" style="--sw1:#0E3020;--sw2:#E86A1A"></span>CDB</button>
-      <button class="chip" type="button" role="radio" data-theme-set="phosphor" aria-checked="false"><span class="swatch" style="--sw1:#061008;--sw2:#33ff66"></span><span data-i18n="ft.phosphor">ФОСФОР</span></button>
-      <button class="chip" type="button" role="radio" data-theme-set="paper" aria-checked="false"><span class="swatch" style="--sw1:#EFE7D8;--sw2:#C4540F"></span><span data-i18n="ft.paper">БУМАГА</span></button>
-      <button class="chip" type="button" role="radio" data-theme-set="broadcast" aria-checked="false" hidden><span class="swatch" style="--sw1:#140d33;--sw2:#ff2fb3"></span><span data-i18n="ft.broadcast">ЭФИР-80</span></button>
-    </div>
-  </div>
-
-  <div class="panel pop" id="wx-pop" hidden>
-    <div class="panel-bar"><span>TIM://weather/moscow</span><span class="live"><span class="pip"></span>LIVE</span></div>
-    <div class="pop-body">
-      <div class="wx-now">
-        <span id="wx-now-icon" aria-hidden="true"></span>
-        <div>
-          <div class="big" id="wx-now-t">--°</div>
-          <div class="cond" id="wx-now-c" data-i18n="wx.loading">ЗАГРУЖАЮ...</div>
-          <div class="sub" id="wx-now-s"></div>
-        </div>
-      </div>
-      <div class="wx-days" id="wx-days"></div>
-      <p class="wx-comment" id="wx-comment"></p>
-      <div class="atmo-title" data-i18n="wx.atmo">АТМОСФЕРА САЙТА</div>
-      <div class="atmo" role="radiogroup" aria-label="Атмосфера сайта">
-        <button class="chip" type="button" role="radio" data-atmo="auto" aria-checked="true" data-i18n="wx.auto">АВТО</button>
-        <button class="chip" type="button" role="radio" data-atmo="clear" aria-checked="false" data-i18n="wx.clear">ЯСНО</button>
-        <button class="chip" type="button" role="radio" data-atmo="rain" aria-checked="false" data-i18n="wx.rain">ДОЖДЬ</button>
-        <button class="chip" type="button" role="radio" data-atmo="snow" aria-checked="false" data-i18n="wx.snow">СНЕГ</button>
-        <button class="chip" type="button" role="radio" data-atmo="storm" aria-checked="false" data-i18n="wx.storm">ГРОЗА</button>
-      </div>
-      <div class="src" data-i18n="wx.src">Данные: Open-Meteo. Эффекты можно включить вручную.</div>
-    </div>
-  </div>
-</nav>
-
-<main id="top">
-  <header class="field-hero field-deck-step" aria-labelledby="hero-name">
-    <div class="wrap field-deck-card">
-      <span class="field-deck-marker" aria-hidden="true">01 / 06</span>
-      <div class="field-frame">
-        <img class="field-landscape" src="assets/forest.webp" width="1536" height="1024" fetchpriority="high" alt="">
-        <div class="field-shade" aria-hidden="true"></div>
-        <img class="field-island field-island-spire" src="assets/trail-spire.webp" width="420" height="630" decoding="async" alt="">
-        <div class="field-air" aria-hidden="true"></div>
-        <div class="field-bough" aria-hidden="true"></div>
-        <div class="field-entry" aria-hidden="true"></div>
-        <div class="field-portrait">
-          <img src="assets/tim-ascii.svg" width="624" height="596" alt="Портрет Тимофея, собранный из ASCII-символов" data-i18n-alt="field.portraitAlt">
-        </div>
-        <div class="field-copy">
-          <div class="field-index"><span class="pip"></span><span data-i18n="hero.tag">Открыт к проектам</span></div>
-          <h1 id="hero-name" data-i18n="field.name">Тимофей</h1>
-          <p class="field-role" data-i18n="field.role">Веб-дизайн и разработка</p>
-          <p class="field-intro" data-i18n="field.intro">Проектирую интерфейсы и анимацию. Разрабатываю и запускаю сайты, ботов и Mini Apps.</p>
-          <div class="field-actions">
-            <a class="field-button" href="#projects"><span data-i18n="field.workCta">Смотреть работы</span><span aria-hidden="true">↓</span></a>
-            <a class="field-text-link" href="#contact" data-i18n="field.contactCta">Обсудить проект</a>
-          </div>
-        </div>
-        <div class="field-caption" aria-hidden="true"><span>FIELD STUDY</span></div>
-      </div>
-      <div class="field-strip">
-        <span data-i18n="hero.sub">IT-специалист в «СЕТИ».</span>
-        <a class="field-services-link" href="#services"><span data-i18n="field.services">Услуги</span><span aria-hidden="true">↓</span></a>
-        <a href="#resume" data-i18n="field.cv">Резюме ↓</a>
-      </div>
-    </div>
+    <p class="header-role">Сайты, боты и запуск в прод</p>
+    <nav class="header-actions" aria-label="Быстрые действия">
+      <a class="header-cv" href="cv.html">Резюме</a>
+      <a class="contact-link" href="#contact">Обсудить задачу <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
 
-  <section id="projects" class="field-deck-step">
-    <div class="wrap field-deck-card">
-      <span class="field-deck-marker" aria-hidden="true">02 / 06</span>
-      <div class="field-chapter field-chapter-work">
-        <div class="field-chapter-media" aria-hidden="true">
-          <img src="assets/forest-gate.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
-        </div>
-        <img class="field-island field-island-slab" src="assets/trail-slab.webp" width="800" height="400" loading="lazy" decoding="async" alt="">
-        <div class="field-air" aria-hidden="true"></div>
-        <div class="field-bough" aria-hidden="true"></div>
-        <div class="field-chapter-copy">
-          <div class="label" data-i18n="proj.label">Портфолио</div>
-          <h2 class="h2" data-i18n="proj.title">Выбранные работы</h2>
-          <p class="lead" data-i18n="proj.lead">Два проекта, где видно, что я сделал и как это работает.</p>
-        </div>
-        <div class="field-work-index">
-          <p data-i18n="field.chapterIndex">В этом разделе</p>
-          <a href="#set-leaders"><span data-i18n="set.title">СЕТЬ Лидеров</span><span aria-hidden="true">↘</span></a>
-          <a href="#fitbro"><span>FitBro</span><span aria-hidden="true">↘</span></a>
+  <main>
+    <section class="hero" aria-labelledby="name">
+      <div class="stage">
+        <div class="rig">
+          <h1 id="name" class="scene-title">ТИМОФЕЙ</h1>
+          <img class="rock left" src="assets/graphite.webp" alt="">
+          <img class="rock right" src="assets/quartz.webp" alt="">
+          <img class="glass-still" src="assets/chain.webp" alt="">
+          <canvas aria-hidden="true"></canvas>
+          <nav class="anchors" aria-label="Разделы портфолио">
+            <a href="#about"><span>Обо мне</span></a>
+            <a href="#work"><span>Проекты</span></a>
+            <a href="#contact"><span>Связь</span></a>
+          </nav>
         </div>
       </div>
 
-      <div class="field-cases">
-        <article class="project field-case" id="set-leaders">
-          <figure class="field-case-visual field-case-set">
-            <div class="field-aperture">
-              <img class="field-case-image" src="assets/set-community.webp" width="1440" height="900" loading="lazy" alt="Первый экран официального сайта «СЕТЬ Лидеров»" data-i18n-alt="field.setAlt">
-            </div>
-            <figcaption><span>01 / WEB</span><span data-i18n="field.setCaption">Официальный сайт сообщества</span></figcaption>
-          </figure>
-          <div class="project-body">
-            <div><span class="badge" data-i18n="set.badge">АВТОМАТИЗАЦИЯ</span></div>
-            <h3 data-i18n="set.title">СЕТЬ Лидеров</h3>
-            <p class="pitch" data-i18n="set.pitch">В «СЕТИ» отвечаю за IT-задачи вокруг мероприятий и общения с резидентами. Связываю регистрацию, Telegram и инструменты команды.</p>
-            <ul class="points">
-              <li data-i18n="set.p1">Настроил бота для приглашений, напоминаний и передачи обращений в поддержку.</li>
-              <li data-i18n="set.p2">Связал регистрацию на форум с трекером участников. Работал с валидацией файлов и ошибками API в админке.</li>
-            </ul>
-            <details class="field-case-note">
-              <summary data-i18n="field.caseDetails">Как это работает</summary>
-              <p data-i18n="field.setFlow">Админка проверяет тип и размер изображения перед отправкой. При ошибке API показывает понятное сообщение, в том числе если сервер вернул HTML вместо JSON.</p>
-            </details>
-            <div class="project-foot">
-              <div class="tags"><span class="tag">Python</span><span class="tag">Telegram Bot API</span><span class="tag">SQLite</span><span class="tag">Docker</span></div>
-              <a class="plink" href="https://xn----9sbdlc3cadvedif3g9b.xn--p1ai/" target="_blank" rel="noopener" data-i18n="set.open">Сайт сообщества ↗</a>
-            </div>
-          </div>
-        </article>
-        <article class="project field-case" id="fitbro">
-          <figure class="field-case-visual field-case-fit">
-            <div class="field-fit-stage">
-              <img src="assets/fitbro-demo.webp" width="390" height="780" loading="lazy" alt="Интерфейс трекера FitBro" data-i18n-alt="field.fitAlt">
-            </div>
-            <figcaption><span>02 / MINI APP</span><span data-i18n="field.fitCaption">Интерфейс · демоданные</span></figcaption>
-          </figure>
-          <div class="project-body">
-            <div><span class="badge">TELEGRAM MINI APP</span></div>
-            <h3>FitBro</h3>
-            <p class="pitch" data-i18n="fit.pitch">Спроектировал и собрал FitBro, трекер питания и тренировок внутри Telegram. Дневник еды, подходы и цели доступны в одном интерфейсе.</p>
-            <ul class="points">
-              <li data-i18n="fit.p1">Поиск продуктов и сканирование штрихкодов через Open Food Facts, учёт порций и КБЖУ.</li>
-              <li data-i18n="fit.p2">Свои программы тренировок, цели по весу, командный прогресс и напоминания.</li>
-              <li data-i18n="fit.p3">Бэкенд на aiohttp и SQLite, вход с серверной проверкой подписи Telegram initData.</li>
-            </ul>
-            <details class="field-case-note">
-              <summary data-i18n="field.caseDetails">Как это работает</summary>
-              <p data-i18n="field.fitFlow">Интерфейс работает на JavaScript и Canvas. API проверяет подпись Telegram, SQLite хранит дневник и цели, а офлайн-очередь досылает записи после восстановления сети.</p>
-            </details>
-            <div class="project-foot">
-              <div class="tags"><span class="tag">Python</span><span class="tag">aiohttp</span><span class="tag">aiogram</span><span class="tag">SQLite</span><span class="tag">JavaScript</span></div>
-              <a class="plink" href="https://t.me/your_fitbro_bot" target="_blank" rel="noopener" data-i18n="fit.open">Открыть бота ↗</a>
-            </div>
-          </div>
-        </article>
+      <div class="legend">
+        <span>Дизайн, код и сервер в одних руках</span>
+        <a href="#work">Смотреть кейсы <span aria-hidden="true">↓</span></a>
       </div>
-      <details class="field-archive">
-        <summary class="field-archive-toggle">
-          <span class="field-archive-label">
-            <span class="field-archive-closed" data-i18n="field.archive">Показать ещё проекты и эксперименты</span>
-            <span class="field-archive-open" data-i18n="field.archiveClose">Свернуть проекты и эксперименты</span>
-            <small data-i18n="field.archiveHint">Боты, открытый код и личные проекты</small>
-          </span>
-          <span class="field-archive-icon" aria-hidden="true"></span>
-        </summary>
-        <div class="projects">
+    </section>
 
-        <!-- Торговая система -->
-        <article class="panel project wide reveal">
-          <div class="panel-bar"><span>TIM://projects/signals</span><span class="live"><span class="pip"></span><span data-i18n="proj.inwork">В РАБОТЕ</span></span></div>
-          <div class="project-body">
-            <div><span class="badge" data-i18n="proj.commercial">КОММЕРЧЕСКИЙ ПРОЕКТ</span></div>
-            <h3 data-i18n="sig.title">Торговая система сигналов</h3>
-            <p class="pitch" data-i18n="sig.pitch">Превращает сообщения из Telegram-каналов в сделки на бирже. Решение о сделке принимает человек-оператор.</p>
-            <div class="wide-grid">
-              <div class="pipe">
-                <div class="sub-title" data-i18n="sig.pipe">КОНВЕЙЕР // 7 ЗВЕНЬЕВ</div>
-                <ol class="nodes" id="pipe">
-                  <li class="node"><span class="dot"></span><span class="nm"><span data-i18n="sig.n1">Telegram-каналы</span><small data-i18n="sig.n1s">текст + скриншоты</small></span><span class="tg" data-i18n="sig.n1t">ИСТОЧНИК</span></li>
-                  <li class="node"><span class="dot"></span><span class="nm"><span data-i18n="sig.n2">Парсер</span><small>Telethon</small></span><span class="tg" data-i18n="sig.n2t">СБОР</span></li>
-                  <li class="node"><span class="dot"></span><span class="nm"><span data-i18n="sig.n3">Vision-модель</span><small data-i18n="sig.n3s">текст с картинок</small></span><span class="tg">OCR</span></li>
-                  <li class="node"><span class="dot"></span><span class="nm">n8n + LLM<small>Groq</small></span><span class="tg" data-i18n="sig.n4t">РАЗБОР</span></li>
-                  <li class="node"><span class="dot"></span><span class="nm"><span data-i18n="sig.n5">Реестр сигналов</span><small>Google Sheets</small></span><span class="tg" data-i18n="sig.n5t">ДАННЫЕ</span></li>
-                  <li class="node human"><span class="dot"></span><span class="nm"><span data-i18n="sig.n6">Оператор-бот</span><small data-i18n="sig.n6s">карточка + кнопки</small></span><span class="tg" data-i18n="sig.n6t">ЧЕЛОВЕК</span></li>
-                  <li class="node"><span class="dot"></span><span class="nm"><span data-i18n="sig.n7">Биржа Bybit</span><small data-i18n="sig.n7s">demo · real по флагу</small></span><span class="tg" data-i18n="sig.n7t">ИСПОЛНЕНИЕ</span></li>
-                </ol>
+    <div class="content">
+      <section id="about" class="accordion" aria-labelledby="about-heading">
+        <h2 id="about-heading" class="acc-head">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="about-panel">
+            <span>Обо мне</span>
+            <small class="acc-meta">Интерфейс, бэкенд, сервер</small>
+            <i class="plus" aria-hidden="true"></i>
+          </button>
+        </h2>
+        <div id="about-panel" class="acc-panel" aria-hidden="true" inert>
+          <div class="acc-inner">
+            <div class="bio">
+              <div class="bio-media">
+                <img class="mineral-cut" src="assets/quartz-cut.webp" alt="Скол графита с кварцевой жилой">
               </div>
-              <div>
-                <div class="sub-title" data-i18n="sig.mock">ТАК ВЫГЛЯДИТ У ОПЕРАТОРА // НАЖМИ КНОПКУ</div>
-                <div class="tg-chat">
-                  <div class="tg-head"><div class="tg-ava">OP</div><div><div class="tg-name" data-i18n="sig.bot">Оператор-бот</div><div class="tg-status" data-i18n="sig.botst">бот</div></div></div>
-                  <div class="tg-msg" id="tg-msg" aria-live="polite"></div>
-                  <div class="tg-kb" id="tg-kb">
-                    <button type="button" data-act="ok" data-i18n="sig.ok">✅ Подтвердить</button>
-                    <button type="button" data-act="no" data-i18n="sig.no">❌ Отклонить</button>
-                    <button type="button" data-act="sim" data-i18n="sig.sim">📊 Симуляция</button>
-                    <button type="button" data-act="next" class="wide" data-i18n="sig.next">↻ Следующий сигнал</button>
+              <div class="bio-copy">
+                <p class="lead">Я Тимофей. Делаю сайты, Telegram-ботов и Mini Apps, довожу проект от макета до работающего сервера.</p>
+                <p>В закрытом бизнес-клубе «СЕТЬ Лидеров» веду цифровые инструменты для резидентов и команды: регистрацию на мероприятия, ботов поддержки и интеграции. Учусь на информационной безопасности в ITHUB (Москва) и собираю коммерческие проекты на Python.</p>
+                <dl class="specs">
+                  <div>
+                    <dt>Интерфейсы</dt>
+                    <dd>Сайты, веб-сервисы и адаптивные Telegram Mini Apps под мобильный трафик</dd>
+                  </div>
+                  <div>
+                    <dt>Бэкенд и боты</dt>
+                    <dd>Python, aiogram, Telethon, aiohttp, SQLite, n8n, LLM и внешние API</dd>
+                  </div>
+                  <div>
+                    <dt>Сервер и защита</dt>
+                    <dd>Linux, Docker, nginx, Yandex Cloud, Cloudflare Workers, CSP и валидация данных</dd>
+                  </div>
+                  <div>
+                    <dt>Формат работы</dt>
+                    <dd>Оценка задачи за 24 часа, поэтапная сдача, передача репозитория и сервера</dd>
+                  </div>
+                </dl>
+                <div class="bio-actions">
+                  <a class="bio-link" href="cv.html">Открыть резюме (PDF) <span aria-hidden="true">↗</span></a>
+                  <a class="bio-link bio-link-muted" href="#contact">Обсудить задачу <span aria-hidden="true">↓</span></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="work" class="accordion" aria-labelledby="work-heading">
+        <h2 id="work-heading" class="acc-head">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="work-panel">
+            <span>Проекты</span>
+            <small class="acc-meta">СЕТЬ Лидеров, FitBro, CDB</small>
+            <i class="plus" aria-hidden="true"></i>
+          </button>
+        </h2>
+        <div id="work-panel" class="acc-panel" aria-hidden="true" inert>
+          <div class="acc-inner">
+            <div class="projects">
+              <div class="cases" role="list">
+                <article
+                  class="case is-open"
+                  data-kind="site"
+                  data-screen="set-community.webp"
+                  data-alt="Главная страница СЕТЬ Лидеров"
+                  data-title="СЕТЬ Лидеров"
+                  data-meta="Веб-платформа и автоматизация"
+                  data-note="События, заявки и бот резидентов"
+                  data-tag="01 / PROD · КЛУБ"
+                  data-flow="Лендинг форума|Валидация API|Трекер участников|Бот резидентов"
+                  data-stack="Python · Telegram Bot API · SQLite · Docker"
+                  data-proof1="Проверка типа и размера файлов до отправки в API"
+                  data-proof2="Корректная обработка HTML-ошибок сервера в админке">
+                  <h3>
+                    <button type="button" class="case-trigger" aria-expanded="true" aria-controls="case-set">
+                      <span>СЕТЬ Лидеров</span>
+                      <i class="plus" aria-hidden="true"></i>
+                    </button>
+                  </h3>
+                  <div id="case-set" class="case-panel is-open" aria-hidden="false">
+                    <div class="case-inner">
+                      <p>Убрал ручную обработку заявок на мероприятия клуба. Связал регистрацию на форум с трекером участников, настроил бота приглашений, напоминаний и поддержки, закрыл валидацию файлов и ошибок API в админке.</p>
+                      <div class="case-links">
+                        <a class="case-link" href="https://xn----9sbdlc3cadvedif3g9b.xn--p1ai/" target="_blank" rel="noopener">Сайт сообщества <span aria-hidden="true">↗</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <article
+                  class="case"
+                  data-kind="mobile"
+                  data-screen="fitbro-demo.webp"
+                  data-alt="Дневник питания FitBro"
+                  data-title="FitBro"
+                  data-meta="Telegram Mini App"
+                  data-note="КБЖУ, фото еды, штрихкод"
+                  data-tag="02 / MINI APP · LIVE"
+                  data-flow="JS + Canvas UI|Офлайн-очередь|aiohttp + initData|SQLite + Open Food Facts"
+                  data-stack="Python · aiohttp · aiogram · SQLite · JavaScript"
+                  data-proof1="Серверная криптопроверка подписи Telegram initData"
+                  data-proof2="Офлайн-очередь досылает записи при восстановлении сети">
+                  <h3>
+                    <button type="button" class="case-trigger" aria-expanded="false" aria-controls="case-fitbro">
+                      <span>FitBro</span>
+                      <i class="plus" aria-hidden="true"></i>
+                    </button>
+                  </h3>
+                  <div id="case-fitbro" class="case-panel" aria-hidden="true" inert>
+                    <div class="case-inner">
+                      <p>Сделал дневник питания и тренировок прямо внутри Telegram, без установки отдельного приложения. Поиск продуктов и штрихкодов через Open Food Facts, расчет КБЖУ, командный прогресс, офлайн-очередь и серверная проверка подписи initData.</p>
+                      <div class="case-links">
+                        <a class="case-link" href="https://t.me/your_fitbro_bot" target="_blank" rel="noopener">Открыть FitBro <span aria-hidden="true">↗</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <article
+                  class="case"
+                  data-kind="schedule"
+                  data-screen="cdb-week.webp"
+                  data-alt="Недельное расписание CDB"
+                  data-title="CDB"
+                  data-meta="Telegram-бот"
+                  data-note="Неделя вуза одной карточкой"
+                  data-tag="03 / BOT · OPEN SOURCE"
+                  data-flow="Яндекс.Календарь|APScheduler парсер|Рендер SVG→PNG + .ics|Бот уведомлений"
+                  data-stack="Python · aiogram · APScheduler · SQLite · iCal"
+                  data-proof1="Правки расписания подхватываются автоматически без ручного ввода"
+                  data-proof2="Публичное ядро yandex-calendar-timetable под лицензией MIT">
+                  <h3>
+                    <button type="button" class="case-trigger" aria-expanded="false" aria-controls="case-cdb">
+                      <span>CDB</span>
+                      <i class="plus" aria-hidden="true"></i>
+                    </button>
+                  </h3>
+                  <div id="case-cdb" class="case-panel" aria-hidden="true" inert>
+                    <div class="case-inner">
+                      <p>Бот расписания вузов без ручной загрузки таблиц. Сам забирает пары из Яндекс.Календаря, рендерит неделю на одну картинку, напоминает перед парой и отдает календарь подпиской .ics. Ядро парсера открыто под MIT.</p>
+                      <div class="case-links">
+                        <a class="case-link" href="https://t.me/CDB_official_bot" target="_blank" rel="noopener">Открыть CDB <span aria-hidden="true">↗</span></a>
+                        <a class="case-link case-link-muted" href="https://github.com/toyotii" target="_blank" rel="noopener">Код ядра (MIT) <span aria-hidden="true">↗</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <p class="cases-extra">Также в проде: ScrewSec (генератор политик ИБ под 152-ФЗ на Yandex Cloud и Cloudflare AI) и 7-звенная система торговых сигналов (Telethon, Vision LLM, Bybit). <a href="cv.html">Все проекты в резюме <span aria-hidden="true">↗</span></a></p>
+              </div>
+
+              <figure class="laptop" data-kind="site" data-mode="ui">
+                <div class="laptop-stage">
+                  <img src="assets/notebook.webp" alt="Ноутбук из тёмного графита с кварцевыми прожилками на скальной породе">
+                  <div class="screen" data-ui>
+                    <div class="screen-caption" aria-hidden="true">
+                      <strong class="cap-title"></strong>
+                      <span class="cap-meta"></span>
+                      <span class="cap-note"></span>
+                    </div>
+                    <div class="screen-frame">
+                      <img src="assets/set-community.webp" alt="Главная страница СЕТЬ Лидеров">
+                    </div>
+                    <div class="screen-blueprint" aria-hidden="true">
+                      <div class="bp-head">
+                        <span class="bp-tag"></span>
+                        <strong class="bp-title"></strong>
+                      </div>
+                      <div class="bp-flow"></div>
+                      <ul class="bp-proofs"></ul>
+                      <div class="bp-stack"></div>
+                    </div>
                   </div>
                 </div>
-                <div class="mock-foot"><span data-i18n="sig.mocknote">Макет: пары и цены вымышлены, формат как в проде.</span></div>
-              </div>
-            </div>
-            <ul class="points cols">
-              <li data-i18n="sig.p1">LLM переводит свободный текст автора в структуру: пара, направление, вход, стоп, тейки.</li>
-              <li data-i18n="sig.p2">Скриншоты тоже идут в разбор: vision-модель переписывает текст с картинки под явной пометкой. Так описание графика не превращается в выдуманную сделку.</li>
-              <li data-i18n="sig.p3">Оператор подтверждает сигнал кнопкой. По умолчанию всё идёт на demo-счёт, реальный подключается только явно, а защита режет слишком крупные сделки.</li>
-              <li data-i18n="sig.p4">Симулятор ведёт виртуальные сделки с MFE/MAE. Бэктест прогоняет историю по каналам, рисует свечные графики и собирает отчёты.</li>
-            </ul>
-            <div class="project-foot">
-              <div class="tags"><span class="tag">Python</span><span class="tag">Telethon</span><span class="tag">n8n</span><span class="tag">Groq</span><span class="tag">Vision LLM</span><span class="tag">Bybit API</span><span class="tag">Google Sheets</span><span class="tag">matplotlib</span></div>
-              <span class="note" data-i18n="sig.nda">Название и детали заказчика не раскрываю</span>
-            </div>
-          </div>
-        </article>
-
-
-
-        <!-- CDB -->
-        <article class="panel hover project reveal">
-          <div class="panel-bar"><span>TIM://projects/cdb</span><span class="live"><span class="pip"></span>LIVE</span></div>
-          <div class="project-body">
-            <div><span class="badge" data-i18n="cdb.badge">МОЙ БРЕНД</span></div>
-            <div class="cdb-head">
-              <svg class="cdb-mark" viewBox="438 98 404 404" aria-hidden="true">
-                <g class="petals"><g transform="rotate(15 640 300)" fill="#EDE3D2">
-                  <rect x="627" y="98" width="26" height="78" rx="13"/>
-                  <rect x="627" y="98" width="26" height="78" rx="13" transform="rotate(60 640 300)"/>
-                  <rect x="627" y="98" width="26" height="78" rx="13" transform="rotate(120 640 300)"/>
-                  <rect x="627" y="98" width="26" height="78" rx="13" transform="rotate(180 640 300)"/>
-                  <rect x="627" y="98" width="26" height="78" rx="13" transform="rotate(240 640 300)"/>
-                  <rect x="627" y="98" width="26" height="78" rx="13" transform="rotate(300 640 300)"/>
-                </g></g>
-                <circle cx="640" cy="300" r="104" fill="none" stroke="#E86A1A" stroke-width="19"/>
-                <circle cx="640" cy="300" r="31" fill="#E86A1A"/>
-              </svg>
-              <h3>CDB</h3>
-            </div>
-            <p class="pitch" data-i18n="cdb.pitch">Бренд, под которым живут мои боты и сообщество. Главный продукт — бот расписания для студентов нескольких вузов.</p>
-            <button class="shot" type="button" id="shot" data-cap="НАСТОЯЩАЯ КАРТИНКА ИЗ БОТА · НАЖМИ, ЧТОБЫ ОТКРЫТЬ">
-              <img src="assets/cdb-week.webp" width="1384" height="1294" loading="lazy" alt="Расписание недели, которое рисует бот CDB">
-            </button>
-            <ul class="points">
-              <li data-i18n="cdb.p1">Сам забирает расписание из публичных источников вуза. Правки подхватываются без ручной загрузки.</li>
-              <li data-i18n="cdb.p2">Рисует день и неделю картинкой, месяц присылает альбомом.</li>
-              <li data-i18n="cdb.p3">Напоминает о паре заранее, вечером присылает план на завтра, отдаёт календарь подпиской.</li>
-            </ul>
-            <div class="project-foot">
-              <div class="tags"><span class="tag">aiogram</span><span class="tag">APScheduler</span><span class="tag">SQLite</span><span class="tag">SVG → PNG</span><span class="tag">iCal</span></div>
-              <a class="plink" href="https://github.com/toyotii/yandex-calendar-timetable" target="_blank" rel="noopener" data-i18n="cdb.code">Код ядра ↗</a>
+                <figcaption class="laptop-foot">
+                  <span class="laptop-label">Главная страница СЕТЬ Лидеров</span>
+                  <div class="laptop-controls">
+                    <div class="mode-switch" role="group" aria-label="Режим просмотра экрана">
+                      <button type="button" data-mode="ui" aria-pressed="true">Интерфейс</button>
+                      <button type="button" data-mode="arch" aria-pressed="false">Архитектура</button>
+                    </div>
+                    <button type="button" class="enlarge">Рассмотреть экран <span aria-hidden="true">↗</span></button>
+                  </div>
+                </figcaption>
+              </figure>
             </div>
           </div>
-        </article>
+        </div>
+      </section>
 
-        <!-- ScrewSec -->
-        <article class="panel hover project reveal">
-          <div class="panel-bar"><span>TIM://projects/screwsec</span><span class="live"><span class="pip"></span>LIVE</span></div>
-          <div class="project-body">
-            <div><span class="badge">SAAS</span></div>
-            <h3>ScrewSec</h3>
-            <p class="pitch" data-i18n="ss.pitch">Генератор политик информационной безопасности для малого бизнеса под 152-ФЗ и ГОСТ Р 57580.</p>
-            <ul class="points">
-              <li data-i18n="ss.p1">Пользователь отвечает на 13 вопросов конструктора, LLM собирает готовый документ, на выходе PDF.</li>
-              <li data-i18n="ss.p2">Фронт в Yandex Object Storage, логика в Cloud Functions, модель на Cloudflare Workers AI.</li>
-              <li data-i18n="ss.p3">Аутентификация на SHA-256, CSP, защита от prompt injection. Заявки приходят в Telegram через Bot API.</li>
-            </ul>
-            <div class="project-foot">
-              <div class="tags"><span class="tag">Yandex Cloud</span><span class="tag">Cloudflare AI</span><span class="tag">CSP</span><span class="tag">PDF</span></div>
-              <a class="plink" href="https://screwsec.ru" target="_blank" rel="noopener">screwsec.ru ↗</a>
+      <section id="contact" class="contact" aria-labelledby="contact-heading">
+        <div class="contact-aside">
+          <img class="fragments" src="assets/fragments.webp" alt="Осколки графита и кристалл дымчатого кварца">
+          <div class="contact-meta">
+            <h2 id="contact-heading">Обсудить задачу</h2>
+            <p class="contact-note">Отвечаю в Telegram в течение дня. Достаточно коротко описать задачу.</p>
+            <div class="contact-channels">
+              <a class="channel-link" href="https://t.me/becarefulx" target="_blank" rel="noopener">@becarefulx <span aria-hidden="true">↗</span></a>
+              <button type="button" class="copy-email" data-email="titbob000@gmail.com">
+                <span>titbob000@gmail.com</span>
+                <small class="copy-state" aria-live="polite"></small>
+              </button>
+              <a class="channel-link" href="cv.html">Резюме (PDF) <span aria-hidden="true">↗</span></a>
             </div>
           </div>
-        </article>
+        </div>
 
-        <!-- Open source -->
-        <article class="panel hover project reveal">
-          <div class="panel-bar"><span>TIM://projects/open-source</span><span class="live"><span class="pip"></span>PUBLIC</span></div>
-          <div class="project-body">
-            <div><span class="badge">OPEN SOURCE · MIT</span></div>
-            <h3>yandex-calendar-timetable</h3>
-            <p class="pitch" data-i18n="oss.pitch">Ядро бота расписания в открытом доступе: забирает пары из публичного слоя Яндекс.Календаря, рисует неделю и собирает .ics.</p>
-            <div class="term-snippet"><b>$</b> python cli.py week --group 106 --svg week.svg
-Среда, 16 сентября
-  10:30–12:00  Введение в психологию (сем.) — 782 ауд
-  12:50–14:20  Высшая математика (сем.) — 64 ауд</div>
-            <ul class="points">
-              <li data-i18n="oss.p1">Разбирает грязные названия пар: капс, незакрытые скобки, адрес в поле аудитории, ссылки на онлайн-пары.</li>
-              <li data-i18n="oss.p2">12 тестов. Пока выносил код, нашёл и починил разбор адреса без скобок.</li>
-            </ul>
-            <div class="project-foot">
-              <div class="tags"><span class="tag">Python</span><span class="tag">httpx</span><span class="tag">SVG</span><span class="tag">iCalendar</span><span class="tag">pytest</span></div>
-              <a class="plink" href="https://github.com/toyotii/yandex-calendar-timetable" target="_blank" rel="noopener">GitHub ↗</a>
-            </div>
+        <form class="contact-form" novalidate>
+          <div class="brief-topics" role="group" aria-label="Тип задачи">
+            <button type="button" class="topic-chip" data-topic="Сайт / лендинг" aria-pressed="true">Сайт / лендинг</button>
+            <button type="button" class="topic-chip" data-topic="Telegram-бот" aria-pressed="false">Telegram-бот</button>
+            <button type="button" class="topic-chip" data-topic="Mini App" aria-pressed="false">Mini App</button>
+            <button type="button" class="topic-chip" data-topic="Автоматизация / ИБ" aria-pressed="false">Автоматизация / ИБ</button>
           </div>
-        </article>
-
-        <article class="panel project reveal">
-          <div class="panel-bar"><span>PLANTS / WEB & IOS</span></div>
-          <div class="project-body">
-            <div><span class="badge quiet" data-i18n="field.plantsBadge">ЛИЧНЫЙ ПРОЕКТ</span></div>
-            <h3 data-i18n="field.plantsTitle">Подоконник</h3>
-            <p class="pitch" data-i18n="field.plantsPitch">Общий трекер ухода за растениями с 3D-моделями и виджетом для iPhone.</p>
-            <ul class="points"><li data-i18n="field.plants1">Один каталог задач для веб-интерфейса и виджета Scriptable.</li><li data-i18n="field.plants2">Отметки можно ставить без сети. Синхронизация догоняет при подключении.</li></ul>
-            <div class="project-foot"><div class="tags"><span class="tag">Three.js</span><span class="tag">JavaScript</span><span class="tag">Scriptable</span></div></div>
-          </div>
-        </article>
-
-        <!-- RF -->
-        <article class="panel hover project reveal">
-          <div class="panel-bar"><span>TIM://projects/rf-lab</span><span class="live" style="color:var(--dim)" data-i18n="rf.hobby">ХОББИ</span></div>
-          <div class="project-body">
-            <div><span class="badge quiet">RESEARCH</span></div>
-            <h3>RF / Hardware</h3>
-            <p class="pitch" data-i18n="rf.pitch">Разбираюсь, как на практике атакуют беспроводные системы, чтобы понимать, как их защищать.</p>
-            <ul class="points">
-              <li data-i18n="rf.p1">LilyGO T-Embed CC1101 на Bruce firmware: Sub-GHz, NFC, BLE, BadUSB.</li>
-              <li data-i18n="rf.p2">Экосистема Flipper Zero, пентест-концепты на Kali Linux и Parrot OS.</li>
-            </ul>
-            <div class="project-foot">
-              <div class="tags"><span class="tag">CC1101</span><span class="tag">Bruce FW</span><span class="tag">Sub-GHz</span><span class="tag">NFC / BLE</span><span class="tag">Kali</span></div>
-              <a class="plink" href="#contact" data-i18n="rf.talk">Обсудить →</a>
-            </div>
-          </div>
-        </article>
-
-        </div>
-      </details>
-    </div>
-  </section>
-
-
-  <section id="services" class="field-deck-step">
-    <div class="wrap field-deck-card">
-      <span class="field-deck-marker" aria-hidden="true">03 / 06</span>
-      <div class="field-chapter field-chapter-services field-chapter-compact">
-        <div class="field-chapter-media" aria-hidden="true">
-          <img src="assets/forest-services.webp" width="1440" height="960" loading="lazy" decoding="async" alt="">
-        </div>
-        <div class="field-air" aria-hidden="true"></div>
-        <div class="field-bough" aria-hidden="true"></div>
-        <div class="field-chapter-copy">
-          <div class="label" data-i18n="svc.label">УСЛУГИ</div>
-          <h2 class="h2" data-i18n="svc.title">Что могу сделать</h2>
-          <p class="lead" data-i18n="svc.lead">Основные форматы работы. Сроки указаны для типичной задачи, точные назову после разговора.</p>
-        </div>
-      </div>
-
-      <div class="services">
-        <div class="service service-web service-design">
-          <div class="top"><span class="eta" data-i18n="svc.webe">ПО ЗАДАЧЕ</span></div>
-          <h3 data-i18n="field.designTitle">Веб-дизайн и моушн</h3>
-          <p data-i18n="field.designCopy">Разрабатываю визуальную концепцию, проектирую экраны для компьютера и телефона, продумываю переходы и анимацию интерфейса.</p>
-        </div>
-        <div class="service service-web"><div class="top"><span class="eta" data-i18n="svc.webe">ПО ЗАДАЧЕ</span></div><h3 data-i18n="svc.webt">Разработка сайтов</h3><p data-i18n="svc.web">Лендинги, сайты-визитки, страницы мероприятий и веб-приложения. Адаптирую под телефон, подключаю формы, API и уведомления, разворачиваю сайт на домене.</p></div>
-        <div class="service"><div class="top"><span class="eta" data-i18n="svc.1e">3–14 ДНЕЙ</span></div><h3 data-i18n="svc.1t">Telegram-бот под ключ</h3><p data-i18n="svc.1">Заявки, запись, рассылки, выдача доступа, расписание. С базой, админ-командами и деплоем на сервер.</p></div>
-        <div class="service"><div class="top"><span class="eta" data-i18n="svc.2e">2–10 ДНЕЙ</span></div><h3 data-i18n="svc.2t">Автоматизация и интеграции</h3><p data-i18n="svc.2">Связать сервисы, которые не хотят дружить: n8n, вебхуки, Google Sheets, API, отчёты по расписанию.</p></div>
-        <div class="service"><div class="top"><span class="eta" data-i18n="svc.3e">5–14 ДНЕЙ</span></div><h3 data-i18n="svc.3t">LLM внутри продукта</h3><p data-i18n="svc.3">Разбор свободного текста в структуру, классификация, текст со скриншотов. С защитой от prompt injection.</p></div>
-        <div class="service"><div class="top"><span class="eta" data-i18n="svc.4e">2–7 ДНЕЙ</span></div><h3 data-i18n="svc.4t">Парсеры и сбор данных</h3><p data-i18n="svc.4">Забрать данные с сайта, из Telegram-каналов или закрытого виджета и сложить туда, где с ними удобно работать.</p></div>
-        <div class="service"><div class="top"><span class="eta" data-i18n="svc.5e">ОТ 1 ДНЯ</span></div><h3 data-i18n="svc.5t">Доработка чужого кода</h3><p data-i18n="svc.5">Бот упал, скрипт делает не то, прошлый разработчик пропал. Разберусь, починю, объясню, что было не так.</p></div>
-        <div class="service"><div class="top"><span class="eta" data-i18n="svc.6e">1–3 ДНЯ</span></div><h3 data-i18n="svc.6t">Сервер и деплой</h3><p data-i18n="svc.6">Поднять Linux-сервер, настроить systemd, nginx и TLS, закрыть лишнее наружу. Чтобы работало без тебя.</p></div>
-      </div>
-
-      <div class="panel anything reveal">
-        <div class="q" data-i18n="svc.anyq">Нет в списке?</div>
-        <p data-i18n-html="svc.any"><strong>Берусь почти за всё на своём уровне.</strong> Если задачу можно решить кодом, пиши, обсудим. Если пойму, что не потяну или выйдет дороже, чем стоит, скажу сразу, а не через две недели.</p>
-        <a href="#contact" class="btn btn-solid" data-i18n="svc.anybtn">Обсудить задачу →</a>
-      </div>
-
-      <ol class="steps reveal">
-        <li data-i18n-html="step.1"><b>Пишешь задачу</b>Как есть, своими словами. ТЗ не обязательно.</li>
-        <li data-i18n-html="step.2"><b>Уточняем</b>Задаю вопросы, называю срок и цену, предупреждаю о подводных камнях.</li>
-        <li data-i18n-html="step.3"><b>Показываю по ходу</b>Промежуточные версии, а не чёрный ящик до дедлайна.</li>
-        <li data-i18n-html="step.4"><b>Сдаю и деплою</b>Запускаю, объясняю, как пользоваться. После сдачи на связи.</li>
-      </ol>
-      <p class="price-note" data-i18n="svc.price">Цена считается под задачу: от объёма, сроков и того, что уже есть.</p>
-
-      <div class="field-launch reveal">
-        <h3 data-i18n="field.launchTitle">Что получишь на запуске</h3>
-        <dl>
-          <div><dt data-i18n="field.launch1Title">Дизайн</dt><dd data-i18n="field.launch1">Экраны для компьютера и телефона, состояния интерфейса и сценарии анимации.</dd></div>
-          <div><dt data-i18n="field.launch2Title">Рабочая сборка</dt><dd data-i18n="field.launch2">Подключённые формы, интеграции и проверка ключевых действий перед публикацией.</dd></div>
-          <div><dt data-i18n="field.launch3Title">Передача проекта</dt><dd data-i18n="field.launch3">Исходники, рабочая ссылка и инструкция, как обновлять контент.</dd></div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-
-  <section id="about" class="field-deck-step">
-    <div class="wrap field-deck-card">
-      <span class="field-deck-marker" aria-hidden="true">04 / 06</span>
-      <div class="field-chapter field-chapter-about field-chapter-compact">
-        <div class="field-chapter-media" aria-hidden="true">
-          <img src="assets/forest-about.webp" width="1440" height="960" loading="lazy" decoding="async" alt="">
-        </div>
-        <div class="field-air" aria-hidden="true"></div>
-        <div class="field-bough" aria-hidden="true"></div>
-        <div class="field-chapter-copy">
-          <div class="label" data-i18n="about.label">ОБО МНЕ</div>
-          <h2 class="h2" data-i18n="about.title">Кто я</h2>
-          <p class="lead" data-i18n="about.lead">Дизайн, разработка и эксплуатация. Ниже конкретные задачи, с которыми работаю.</p>
-        </div>
-      </div>
-
-      <div class="about">
-        <div class="panel field-about-main">
-          <div class="panel-bar"><span>TIM://about</span><span id="mode-name">Технически</span></div>
-          <div class="modes" role="tablist" aria-label="Как рассказать о себе" data-i18n-label="field.aboutTabs">
-            <button class="chip" type="button" role="tab" id="mode-tab-short" data-mode="short" aria-controls="mode-panel-short" aria-selected="false" tabindex="-1" data-i18n="mode.short">Коротко</button>
-            <button class="chip" type="button" role="tab" id="mode-tab-tech" data-mode="tech" aria-controls="mode-panel-tech" aria-selected="true" tabindex="0" data-i18n="mode.tech">Технически</button>
-            <button class="chip" type="button" role="tab" id="mode-tab-raw" data-mode="raw" aria-controls="mode-panel-raw" aria-selected="false" tabindex="-1" data-i18n="mode.raw">Вне работы</button>
-          </div>
-          <div class="mode-body">
-            <div class="field-mode-panel" id="mode-panel-short" role="tabpanel" aria-labelledby="mode-tab-short" tabindex="-1" aria-hidden="true" inert>
-              <p class="mode-hint">Роль и проекты</p>
-              <div class="field-mode-copy"><p><strong>Тимофей, IT-специалист в «СЕТИ».</strong> Проектирую веб-интерфейсы и моушн, разрабатываю сайты, ботов и Mini Apps.</p><p>В «СЕТИ» связал регистрацию на форум с трекером команды. FitBro спроектировал и собрал как отдельный продукт внутри Telegram.</p></div>
-            </div>
-            <div class="field-mode-panel" id="mode-panel-tech" role="tabpanel" aria-labelledby="mode-tab-tech" tabindex="0" data-active>
-              <p class="mode-hint">Стек и подход</p>
-              <div class="field-mode-copy"><p><strong>Веб и API.</strong> HTML, CSS, JavaScript и Next.js для интерфейсов. Python, aiohttp и SQLite для серверной части.</p><p><strong>Telegram и автоматизация.</strong> aiogram, Telethon, вебхуки и фоновые задачи. В проектах с LLM отделяю машинный вывод от пользовательских данных.</p><p><strong>Эксплуатация.</strong> Linux, Docker, systemd, nginx и TLS. Перед изменениями в торговой системе прогоняю офлайн-тесты и моки сети.</p></div>
-            </div>
-            <div class="field-mode-panel" id="mode-panel-raw" role="tabpanel" aria-labelledby="mode-tab-raw" tabindex="-1" aria-hidden="true" inert>
-              <p class="mode-hint">Что изучаю и пробую</p>
-              <div class="field-mode-copy"><p><strong>Радио и железо.</strong> Экспериментирую с Sub-GHz, NFC и BLE на LilyGO T-Embed CC1101 с Bruce.</p><p><strong>Личные проекты.</strong> Сделал «Подоконник», 3D-трекер ухода за растениями с виджетом для iPhone. Изучаю информационную безопасность в ITHUB College.</p></div>
-            </div>
-          </div>
-          <div class="field-about-foot"><a href="#stack"><span data-i18n="field.aboutStack">Смотреть стек</span><span aria-hidden="true">↓</span></a></div>
-        </div>
-
-        <ul class="panel facts">
-          <li><div class="k" data-i18n="fact.edu">УЧЁБА</div><div><div class="t" data-i18n="fact.edut">ITHUB College, Москва</div><div class="s" data-i18n="fact.edus">Информационная безопасность</div></div></li>
-          <li><div class="k" data-i18n="fact.work">РАБОТА</div><div><div class="t" data-i18n="fact.workt">IT-специалист в «СЕТИ»</div><div class="s" data-i18n="fact.works">Telegram-боты, интеграции и автоматизация работы с мероприятиями и обращениями резидентов</div></div></li>
-          <li><div class="k" data-i18n="fact.brand">БРЕНД</div><div><div class="t">CDB</div><div class="s" data-i18n="fact.brands">Мои боты и сообщество под одним знаком</div></div></li>
-          <li><div class="k" data-i18n="fact.oss">OPEN SOURCE</div><div><div class="t">yandex-calendar-timetable</div><div class="s" data-i18n="fact.osss">Ядро бота расписания, открытый код и тесты</div></div></li>
-          <li><div class="k" data-i18n="fact.hobby">ХОББИ</div><div><div class="t" data-i18n="fact.hobbyt">Радиоэфир и железо</div><div class="s" data-i18n="fact.hobbys">LilyGO T-Embed CC1101, Bruce firmware: Sub-GHz, NFC, BLE</div></div></li>
-        </ul>
-      </div>
-      <div class="field-experience reveal">
-        <h3 data-i18n="field.experienceTitle">Опыт на практике</h3>
-        <dl>
-          <div><dt data-i18n="field.expSetTitle">IT в «СЕТИ»</dt><dd data-i18n="field.expSet">Связываю регистрацию на события, Telegram и внутренние инструменты команды. Работал с формами админки на Next.js: проверкой файлов и обработкой ошибок API.</dd></div>
-          <div><dt data-i18n="field.expOpsTitle">Запуск и эксплуатация</dt><dd data-i18n="field.expOps">Разворачиваю свои проекты на Linux. Настраиваю nginx, TLS, Docker и systemd, чтобы сервисы запускались и обновлялись предсказуемо.</dd></div>
-        </dl>
-      </div>
-      <div class="panel cv reveal" id="resume">
-        <div class="panel-bar" style="margin:-22px -22px 16px"><span>TIM://cv</span><span>PDF</span></div>
-        <div class="sub-title" data-i18n="cv.sub">ДЛЯ ОТКЛИКОВ И HR</div>
-        <h3 data-i18n="cv.title">Резюме</h3>
-        <p data-i18n="cv.lead">Опыт, проекты и стек на одной странице A4.</p>
-        <div class="btns">
-          <a class="btn btn-solid btn-sm" href="cv/tim-cv-ru.pdf?v=20261108-name" download>RU · PDF ↓</a>
-          <a class="btn btn-ghost btn-sm" href="cv/tim-cv-en.pdf?v=20261108-name" download>EN · PDF ↓</a>
-        </div>
-      </div>
-      <details class="field-archive field-tech">
-        <summary data-i18n="field.tech">Технические детали</summary>
-    <aside class="panel status">
-      <div class="panel-bar"><span>TIM://system-status</span><span class="live"><span class="pip"></span>LIVE</span></div>
-      <dl>
-        <div class="row"><dt data-i18n="st.status">СТАТУС</dt><dd class="glow" data-i18n="st.open">ОТКРЫТ К ЗАКАЗАМ</dd></div>
-        <div class="row"><dt data-i18n="st.loc">ЛОКАЦИЯ</dt><dd><span data-i18n="st.msk">МОСКВА</span> · <span id="clock2">--:--</span></dd></div>
-        <div class="row"><dt data-i18n="st.wx">ЗА ОКНОМ</dt><dd id="st-wx">—</dd></div>
-        <div class="row"><dt data-i18n="st.edu">УЧЁБА</dt><dd data-i18n="st.eduv">ITHUB · ИБ</dd></div>
-        <div class="row"><dt data-i18n="st.work">РАБОТА</dt><dd data-i18n="st.workv">СЕТЬ · IT</dd></div>
-        <div class="row"><dt data-i18n="st.reply">ОТВЕТ</dt><dd data-i18n="st.replyv">~ НЕСКОЛЬКО ЧАСОВ</dd></div>
-      </dl>
-      <div class="typed"><b>&gt;</b> <span id="typed"></span><span class="cur"></span></div>
-    </aside>
-  <div class="wrap">
-    <div class="principles reveal">
-      <div class="principle"><div class="n">01</div><h3 data-i18n="pr.1t">До прода, а не «у меня работает»</h3><p data-i18n="pr.1">Сервисы под systemd, боты 24/7, деплой одним скриптом. Работает на сервере, а не только на ноутбуке.</p></div>
-      <div class="principle"><div class="n">02</div><h3 data-i18n="pr.2t">Честные сроки</h3><p data-i18n="pr.2">Называю реальный срок и сразу говорю, где будет сложно. Без сюрпризов в последний день.</p></div>
-      <div class="principle"><div class="n">03</div><h3 data-i18n="pr.3t">Безопасность по умолчанию</h3><p data-i18n="pr.3">Секреты не в коде, защита от prompt injection, реальные деньги только по явному включению.</p></div>
-      <div class="principle"><div class="n">04</div><h3 data-i18n="pr.4t">Тесты, а не надежда</h3><p data-i18n="pr.4">Где в логике есть деньги, сначала офлайн-проверки и тесты с моками сети. Потом деплой.</p></div>
-    </div>
-
-    <div class="panel numbers reveal" id="numbers">
-      <div class="num"><div class="v" data-count="121">121</div><div class="k" data-i18n="num.1">учебная группа в парсере расписания</div></div>
-      <div class="num"><div class="v">LIVE</div><div class="k" data-i18n="num.2">FitBro доступен в Telegram</div></div>
-      <div class="num"><div class="v" data-count="7">7</div><div class="k" data-i18n="num.3">звеньев в конвейере торговой системы</div></div>
-      <div class="num"><div class="v" data-count="34">34</div><div class="k" data-i18n="num.4">модуля тестов в торговой системе</div></div>
-      <div class="num"><div class="v" data-count="24" data-suffix="/7">24/7</div><div class="k" data-i18n="num.5">сервисы под systemd, без ручных перезапусков</div></div>
-    </div>
-  </div>
-      </details>
-    </div>
-  </section>
-
-
-  <section id="stack" class="field-deck-step">
-    <div class="wrap field-deck-card">
-      <span class="field-deck-marker" aria-hidden="true">05 / 06</span>
-      <div class="field-chapter field-chapter-stack field-chapter-compact">
-        <div class="field-chapter-media" aria-hidden="true">
-          <img src="assets/forest-stack.webp" width="1440" height="960" loading="lazy" decoding="async" alt="">
-        </div>
-        <div class="field-air" aria-hidden="true"></div>
-        <div class="field-bough" aria-hidden="true"></div>
-        <div class="field-chapter-copy">
-          <div class="label" data-i18n="stack.label">СТЕК</div>
-          <h2 class="h2" data-i18n="stack.title">Чем работаю</h2>
-          <p class="lead" data-i18n="stack.lead">Инструменты, которые уже были в проде, а не просто в резюме. Наведи на точку на радаре.</p>
-        </div>
-      </div>
-
-      <div class="stack">
-        <div class="panel radar-wrap">
-          <div class="radar" id="radar">
-            <canvas id="radar-cv" aria-hidden="true"></canvas>
-            <div class="radar-tip" id="radar-tip"><b></b><span></span></div>
-          </div>
-          <div class="radar-read" id="radar-read"></div>
-          <div class="radar-legend" id="radar-legend"></div>
-        </div>
-        <div class="readouts">
-          <div class="panel">
-            <div class="panel-bar"><span>TIM://stack/build</span><span data-i18n="stack.build">РАЗРАБОТКА</span></div>
-            <ul class="readout">
-              <li><span class="key">Python</span><span class="lead-dots"></span><span class="val hot" data-i18n="lvl.main">ОСНОВНОЙ</span></li>
-              <li><span class="key">aiogram / Telethon</span><span class="lead-dots"></span><span class="val hot" data-i18n="lvl.prod">ПРОД</span></li>
-              <li><span class="key">aiohttp / httpx</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.prod">ПРОД</span></li>
-              <li><span class="key" data-i18n="rd.n8n">n8n / вебхуки</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.prod">ПРОД</span></li>
-              <li><span class="key">Groq / Workers AI / vision</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.prod">ПРОД</span></li>
-              <li><span class="key">SQLite / Sheets API</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.prod">ПРОД</span></li>
-              <li><span class="key">pytest</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.always">ВСЕГДА</span></li>
-            </ul>
-          </div>
-          <div class="panel">
-            <div class="panel-bar"><span>TIM://stack/ops</span><span data-i18n="stack.ops">ИНФРА И ИБ</span></div>
-            <ul class="readout">
-              <li><span class="key">Linux / systemd / nginx</span><span class="lead-dots"></span><span class="val hot" data-i18n="lvl.prod">ПРОД</span></li>
-              <li><span class="key">Yandex Cloud / Cloudflare</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.prod">ПРОД</span></li>
-              <li><span class="key">Docker</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.conf">УВЕРЕННО</span></li>
-              <li><span class="key" data-i18n="rd.law">152-ФЗ / ГОСТ Р 57580</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.product">В ПРОДУКТЕ</span></li>
-              <li><span class="key">Prompt injection / CSP</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.product">В ПРОДУКТЕ</span></li>
-              <li><span class="key" data-i18n="rd.pentest">Пентест, основы</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.learn">УЧУСЬ</span></li>
-              <li><span class="key">Sub-GHz / NFC / BLE</span><span class="lead-dots"></span><span class="val" data-i18n="lvl.hobby">ХОББИ</span></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <section id="contact" class="field-deck-step">
-    <div class="wrap field-deck-card">
-      <span class="field-deck-marker" aria-hidden="true">06 / 06</span>
-      <div class="field-chapter field-chapter-contact">
-        <div class="field-chapter-media" aria-hidden="true">
-          <img src="assets/forest-stream.webp" width="1536" height="508" loading="lazy" decoding="async" alt="">
-        </div>
-        <div class="field-air" aria-hidden="true"></div>
-        <div class="field-bough" aria-hidden="true"></div>
-        <div class="field-chapter-copy">
-          <div class="label" data-i18n="ct.label">Контакт</div>
-          <h2 class="h2" data-i18n="ct.title">Написать</h2>
-          <p class="lead" data-i18n="field.contactNote">Можно начать с идеи, макета или ссылки на то, что нужно переделать.</p>
-        </div>
-      </div>
-
-      <div class="contact-grid">
-        <div class="links">
-          <a class="panel hover link" href="https://t.me/becarefulx" target="_blank" rel="noopener"><span class="ico">TG</span><span><span class="l">TELEGRAM</span><br><span class="v">@becarefulx</span></span><span class="arr">→</span></a>
-          <a class="panel hover link" href="mailto:titbob000@gmail.com"><span class="ico">@</span><span><span class="l">EMAIL</span><br><span class="v">titbob000@gmail.com</span></span><span class="arr">→</span></a>
-          <a class="panel hover link" href="https://github.com/toyotii" target="_blank" rel="noopener"><span class="ico">GH</span><span><span class="l">GITHUB</span><br><span class="v">toyotii</span></span><span class="arr">→</span></a>
-        </div>
-
-        <form class="panel form" id="form">
-          <div class="panel-bar"><span>&gt; CONTACT</span><span>[ MAIL ]</span></div>
           <div class="fields">
-            <div><label for="callsign" data-i18n="ct.name">ПОЗЫВНОЙ:</label><input id="callsign" name="callsign" autocomplete="name" data-i18n-ph="ct.nameph" placeholder="Как к тебе обращаться" required></div>
-            <div><label for="msg" data-i18n="ct.msg">СООБЩЕНИЕ:</label><textarea id="msg" name="msg" rows="4" data-i18n-ph="ct.msgph" placeholder="Что нужно сделать и к какому сроку" required></textarea></div>
+            <label>
+              <span>Имя</span>
+              <input name="person" required maxlength="80" autocomplete="name" placeholder="Как к вам обращаться">
+            </label>
+            <label>
+              <span>Коротко о задаче</span>
+              <input name="message" required maxlength="400" placeholder="Что нужно собрать и к какому сроку?">
+            </label>
           </div>
-          <button class="btn btn-solid" type="submit" data-i18n="ct.send">Отправить →</button>
-          <p class="hint" data-i18n="ct.hint">Откроется твой почтовый клиент с готовым письмом.</p>
+          <div class="submit">
+            <div class="submit-actions">
+              <button type="submit" class="btn-primary">Написать в Telegram <span aria-hidden="true">↗</span></button>
+              <button type="button" class="btn-secondary copy-brief">Скопировать бриф</button>
+            </div>
+            <a class="btn-mail" href="mailto:titbob000@gmail.com">или на почту</a>
+          </div>
+          <p class="status" role="status" aria-live="polite"></p>
         </form>
-      </div>
+      </section>
     </div>
-  </section>
+  </main>
 
-</main>
+  <dialog class="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head">
+      <h2 id="viewer-title"></h2>
+      <button type="button" class="viewer-close">Закрыть <span aria-hidden="true">×</span></button>
+    </div>
+    <div class="viewer-body">
+      <img alt="">
+    </div>
+  </dialog>
 
-<footer>
-  <div class="wrap">
-    <span class="brand" data-i18n="field.wordmark">ТИМОФЕЙ</span>
-    <span><span data-i18n="ft.term">ТЕРМИНАЛ:</span> <span class="kbd">~</span> · © <span id="year">2026</span> · <span data-i18n="ft.notrack">БЕЗ ТРЕКЕРОВ</span></span>
-  </div>
-</footer>
+  <footer class="site-footer">
+    <span>Тимофей</span>
+    <div class="footer-links">
+      <a href="cv.html">Резюме</a>
+      <a href="https://t.me/becarefulx" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://github.com/toyotii" target="_blank" rel="noopener">GitHub</a>
+      <a href="#top">Наверх <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
 
-</div>
-
-<dialog class="lightbox" id="lightbox">
-  <div class="panel-bar"><span data-i18n="lb.title">CDB // НЕДЕЛЯ ГРУППЫ 106 · НАСТОЯЩИЙ РЕНДЕР</span><button type="button" id="lb-close">[X]</button></div>
-  <img src="assets/cdb-week.webp" width="1384" height="1294" alt="Расписание недели, которое рисует бот CDB">
-</dialog>
-
-<div class="term" id="term" role="dialog" aria-label="Терминал" aria-hidden="true">
-  <div class="panel-bar"><span>TIM://terminal — help</span><button type="button" id="term-close" style="color:var(--accent-text)">[X]</button></div>
-  <div class="term-out" id="term-out"></div>
-  <form class="term-in" id="term-form" autocomplete="off"><span>guest@tim:~$</span><input id="term-input" spellcheck="false" aria-label="Команда"></form>
-</div>
-
-<div class="toast" id="toast" role="status"></div>
-
-<script src="assets/i18n.js?v=20261109-six-scenes"></script>
-<script src="assets/site.js?v=20261109-trail"></script>
+  <div class="cursor" aria-hidden="true"></div>
 </body>
 </html>

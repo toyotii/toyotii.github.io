@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050506">
+  <title>Тимофей - Резюме / CV</title>
+  <meta name="description" content="Резюме Тимофея: full-stack веб-разработка, Telegram-боты, Mini Apps, запуск и безопасность на Linux/облаке.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <style>
+    @font-face {
+      font-family: "Sofia Sans Extra Condensed";
+      src: url("assets/fonts/sofia-sans-extra-condensed-cyrillic-ext.woff2") format("woff2");
+      font-weight: 800 900;
+      font-display: swap;
+      unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+    }
+    @font-face {
+      font-family: "Sofia Sans Extra Condensed";
+      src: url("assets/fonts/sofia-sans-extra-condensed-cyrillic.woff2") format("woff2");
+      font-weight: 800 900;
+      font-display: swap;
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: "Sofia Sans Extra Condensed";
+      src: url("assets/fonts/sofia-sans-extra-condensed-latin-ext.woff2") format("woff2");
+      font-weight: 800 900;
+      font-display: swap;
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D8-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Sofia Sans Extra Condensed";
+      src: url("assets/fonts/sofia-sans-extra-condensed-latin.woff2") format("woff2");
+      font-weight: 800 900;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Golos Text";
+      src: url("assets/fonts/golos-text-cyrillic.woff2") format("woff2");
+      font-weight: 400 600;
+      font-display: swap;
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: "Golos Text";
+      src: url("assets/fonts/golos-text-latin.woff2") format("woff2");
+      font-weight: 400 600;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #050506;
+      --ink: #F3F2EE;
+      --ink-2: #B0AEB8;
+      --muted: #76747F;
+      --line: rgba(243, 242, 238, 0.14);
+      --line-strong: rgba(243, 242, 238, 0.28);
+      --accent: #E86A1A;
+      --display: "Sofia Sans Extra Condensed", sans-serif;
+      --body: "Golos Text", system-ui, -apple-system, sans-serif;
+    }
+
+    html { background: var(--bg); color: var(--ink); font-family: var(--body); }
+    body { min-height: 100svh; line-height: 1.5; -webkit-font-smoothing: antialiased; padding-bottom: 56px; }
+    a { color: inherit; text-decoration: none; }
+
+    .cv-bar {
+      max-width: 960px;
+      margin-inline: auto;
+      padding: 20px clamp(18px, 4vw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cv-back {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+      border-bottom: 1px solid transparent;
+      padding: 4px 0;
+    }
+    .cv-back:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .cv-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--line-strong);
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 6px 11px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .lang-switch button + button { border-left: 1px solid var(--line-strong); }
+    .lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+    .cv-btn {
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+      padding: 6px 13px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cv-btn:hover { border-color: var(--ink); }
+    .cv-btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .cv-btn-primary:hover { background: transparent; color: var(--ink); }
+
+    .sheet {
+      max-width: 960px;
+      margin-inline: auto;
+      padding: clamp(28px, 4vw, 48px) clamp(18px, 4vw, 40px) 0;
+    }
+
+    .sheet-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px 32px;
+      align-items: end;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .sheet-head h1 {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(50px, 7vw, 76px);
+      line-height: 0.86;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+    }
+
+    .role-line {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .contacts-grid {
+      display: grid;
+      gap: 4px;
+      text-align: right;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .contacts-grid a:hover { color: var(--ink); text-decoration: underline; }
+
+    .lead-summary {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      max-width: 72ch;
+    }
+
+    .cv-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: clamp(24px, 4vw, 48px);
+      padding-top: 22px;
+    }
+
+    .cv-section { margin-bottom: 22px; }
+    .cv-section:last-child { margin-bottom: 0; }
+
+    .cv-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .item {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .item:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+
+    .item-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 5px;
+    }
+    .item-head h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .item ul { list-style: none; display: grid; gap: 4px; }
+    .item li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+    .item li::before {
+      content: "-";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+
+    .stack-list { display: grid; gap: 10px; }
+    .stack-row {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .stack-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .stack-row dt {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .stack-row dd {
+      font-size: 13px;
+      line-height: 1.42;
+      color: var(--ink-2);
+    }
+
+    .plain-note {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+
+    .print-foot {
+      display: none;
+    }
+
+    html:not([lang="en"]) [data-lang="en"] { display: none !important; }
+    html[lang="en"] [data-lang="ru"] { display: none !important; }
+
+    @media (max-width: 720px) {
+      .cv-bar { flex-wrap: wrap; }
+      .sheet-head { grid-template-columns: 1fr; }
+      .contacts-grid { text-align: left; }
+      .cv-grid { grid-template-columns: 1fr; gap: 22px; }
+      .item-head { flex-wrap: wrap; gap: 4px 12px; }
+    }
+
+    @page {
+      size: A4;
+      margin: 9mm 11mm;
+    }
+
+    @media print {
+      :root {
+        --bg: #ffffff;
+        --ink: #0f1014;
+        --ink-2: #363842;
+        --muted: #5c5e69;
+        --line: rgba(15, 16, 20, 0.14);
+        --line-strong: rgba(15, 16, 20, 0.28);
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #0f1014 !important;
+        padding: 0;
+        min-height: auto;
+        font-size: 9.6pt;
+        line-height: 1.32;
+      }
+      .cv-bar { display: none !important; }
+      .sheet {
+        max-width: none;
+        padding: 0;
+      }
+      .sheet-head {
+        padding-bottom: 8px;
+        gap: 10px;
+      }
+      .sheet-head h1 { font-size: 32pt; }
+      .role-line { font-size: 10pt; }
+      .contacts-grid { font-size: 8.6pt; gap: 2px; }
+      .lead-summary {
+        padding: 8px 0;
+        font-size: 9.5pt;
+        line-height: 1.34;
+      }
+      .cv-grid {
+        padding-top: 8px;
+        gap: 18px;
+        grid-template-columns: 1.38fr 0.88fr;
+      }
+      .cv-section { margin-bottom: 9px; }
+      .cv-label { font-size: 7.5pt; margin-bottom: 5px; }
+      .item { padding-bottom: 6px; margin-bottom: 6px; }
+      .item-head h3 { font-size: 9.8pt; }
+      .item-meta { font-size: 8pt; }
+      .item li { font-size: 8.7pt; line-height: 1.3; padding-left: 11px; }
+      .stack-list { gap: 5px; }
+      .stack-row { padding-bottom: 5px; }
+      .stack-row dt { font-size: 8.4pt; }
+      .stack-row dd, .plain-note { font-size: 8.4pt; line-height: 1.3; }
+      .print-foot {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        padding-top: 5px;
+        border-top: 1px solid var(--line);
+        font-size: 8pt;
+        color: var(--muted);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="cv-bar">
+    <a class="cv-back" href="index.html">
+      <span data-lang="ru">← На сайт</span>
+      <span data-lang="en">← Portfolio</span>
+    </a>
+    <div class="cv-tools">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="cv-btn cv-btn-primary" id="pdf-download" href="cv/tim-cv-ru.pdf" download>
+        <span data-lang="ru">Скачать PDF</span>
+        <span data-lang="en">Download PDF</span>
+      </a>
+      <button type="button" class="cv-btn" onclick="window.print()">
+        <span data-lang="ru">Печать</span>
+        <span data-lang="en">Print</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="sheet">
+    <header class="sheet-head">
+      <div>
+        <div class="brand-row">
+          <svg width="24" height="24" viewBox="438 98 404 404" aria-hidden="true">
+            <g transform="rotate(15 640 300)" fill="currentColor">
+              <rect x="624" y="112" width="32" height="70" rx="16"/>
+              <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(60 640 300)"/>
+              <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(120 640 300)"/>
+              <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(180 640 300)"/>
+              <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(240 640 300)"/>
+              <rect x="624" y="112" width="32" height="70" rx="16" transform="rotate(300 640 300)"/>
+            </g>
+            <circle cx="640" cy="300" r="96" fill="none" stroke="#E86A1A" stroke-width="26"/>
+            <circle cx="640" cy="300" r="34" fill="#E86A1A"/>
+          </svg>
+          <h1>
+            <span data-lang="ru">Тимофей</span>
+            <span data-lang="en">Timofey</span>
+          </h1>
+        </div>
+        <p class="role-line" data-lang="ru">Full-stack веб-разработчик · Telegram-боты · ИБ и запуск в прод</p>
+        <p class="role-line" data-lang="en">Full-Stack Web Developer · Telegram Bots · InfoSec &amp; Linux Ops</p>
+      </div>
+
+      <div class="contacts-grid">
+        <span data-lang="ru">Москва · Удаленно / гибрид</span>
+        <span data-lang="en">Moscow · Remote / hybrid</span>
+        <a href="https://t.me/becarefulx" target="_blank" rel="noopener">t.me/becarefulx</a>
+        <a href="mailto:titbob000@gmail.com">titbob000@gmail.com</a>
+        <span><a href="https://github.com/toyotii" target="_blank" rel="noopener">github.com/toyotii</a> · <a href="https://toyotii.github.io/" target="_blank" rel="noopener">toyotii.github.io</a></span>
+      </div>
+    </header>
+
+    <p class="lead-summary" data-lang="ru">Проектирую интерфейсы и довожу продукты до продакшена в одних руках: лендинги, Telegram Mini Apps, Python-бэкенд, интеграции с LLM и развертывание на Linux/облаке с базовой защитой приложений.</p>
+    <p class="lead-summary" data-lang="en">End-to-end web developer and automation engineer: I design UIs, build Python backends and Telegram Mini Apps, connect LLM pipelines, and ship production services on Linux and cloud infrastructure.</p>
+
+    <div class="cv-grid">
+      <div>
+        <section class="cv-section">
+          <h2 class="cv-label" data-lang="ru">Опыт</h2>
+          <h2 class="cv-label" data-lang="en">Experience</h2>
+
+          <article class="item">
+            <div class="item-head">
+              <h3><span data-lang="ru">СЕТЬ Лидеров - IT-специалист / автоматизация</span><span data-lang="en">SET Liderov - IT &amp; Automation Engineer</span></h3>
+              <span class="item-meta" data-lang="ru">Продакшен</span>
+              <span class="item-meta" data-lang="en">Production</span>
+            </div>
+            <ul data-lang="ru">
+              <li>Автоматизировал цикл мероприятий в закрытом бизнес-клубе: приглашения, напоминания и маршрутизация обращений в поддержку через Telegram-бота.</li>
+              <li>Связал регистрацию на форум с трекером участников на Python/SQLite и закрыл валидацию файлов и ошибок API в веб-админке.</li>
+            </ul>
+            <ul data-lang="en">
+              <li>Automated private business club event ops via Telegram bot: invites, reminders, and support ticket routing.</li>
+              <li>Connected forum registration to participant tracking (Python/SQLite) and hardened file validation and API error handling in the admin panel.</li>
+            </ul>
+          </article>
+
+          <article class="item">
+            <div class="item-head">
+              <h3><span data-lang="ru">Система торговых сигналов - коммерческий проект</span><span data-lang="en">Trading Signal Pipeline - Commercial Project</span></h3>
+              <span class="item-meta">Python · LLM · Bybit</span>
+            </div>
+            <ul data-lang="ru">
+              <li>Собрал 7-звенный конвейер: парсер Telegram-каналов (Telethon), OCR скриншотов через vision-модель, разбор LLM (n8n + Groq), реестр в Google Sheets и операторский бот с ордерами на Bybit.</li>
+              <li>Реализовал лимиты риска, демо-счет по умолчанию, симулятор сделок с трекингом MFE/MAE и модульные тесты на pytest.</li>
+            </ul>
+            <ul data-lang="en">
+              <li>Built a 7-stage pipeline: Telethon channel ingestion, vision OCR on chart screenshots, LLM structuring (n8n + Groq), Google Sheets log, and operator bot executing Bybit orders.</li>
+              <li>Implemented risk limits, demo-by-default execution, paper-trade MFE/MAE tracking, and offline pytest suites.</li>
+            </ul>
+          </article>
+        </section>
+
+        <section class="cv-section">
+          <h2 class="cv-label" data-lang="ru">Ключевые проекты</h2>
+          <h2 class="cv-label" data-lang="en">Selected Projects</h2>
+
+          <article class="item">
+            <div class="item-head">
+              <h3>FitBro - Telegram Mini App</h3>
+              <span class="item-meta">aiohttp · aiogram · SQLite · JS</span>
+            </div>
+            <ul data-lang="ru">
+              <li>Трекер питания и тренировок внутри Telegram: сканер штрихкодов и поиск через Open Food Facts, КБЖУ, командный прогресс, офлайн-очередь на клиенте и проверка подписи Telegram initData на сервере.</li>
+            </ul>
+            <ul data-lang="en">
+              <li>Nutrition and workout tracker inside Telegram: Open Food Facts barcode scan, macro tracking, offline sync queue, and server-side Telegram initData signature verification.</li>
+            </ul>
+          </article>
+
+          <article class="item">
+            <div class="item-head">
+              <h3>ScrewSec - SaaS (<a href="https://screwsec.ru" target="_blank" rel="noopener">screwsec.ru</a>)</h3>
+              <span class="item-meta">Yandex Cloud · Cloudflare AI · CSP</span>
+            </div>
+            <ul data-lang="ru">
+              <li>Генератор документов по ИБ под 152-ФЗ и ГОСТ Р 57580 на 13 вопросов конструктора с экспортом в PDF, защитой от prompt injection, CSP и аутентификацией на SHA-256.</li>
+            </ul>
+            <ul data-lang="en">
+              <li>InfoSec policy generator compliant with Russian 152-FZ and GOST R 57580: Yandex Cloud backend, Cloudflare Workers AI, PDF export, CSP, SHA-256 auth, and prompt-injection guards.</li>
+            </ul>
+          </article>
+
+          <article class="item">
+            <div class="item-head">
+              <h3><span data-lang="ru">CDB - бот расписания (Open Source · MIT)</span><span data-lang="en">CDB - University Schedule Bot (Open Source · MIT)</span></h3>
+              <span class="item-meta">aiogram · APScheduler · iCal</span>
+            </div>
+            <ul data-lang="ru">
+              <li>Автосбор пар из Яндекс.Календаря, рендер недели в изображение и .ics-подписку; публичное ядро парсера выложено под MIT.</li>
+            </ul>
+            <ul data-lang="en">
+              <li>Fetches schedules from Yandex Calendar, renders weekly overview cards, sends reminders, and serves live .ics calendar feeds (core open-sourced under MIT).</li>
+            </ul>
+          </article>
+        </section>
+      </div>
+
+      <aside>
+        <section class="cv-section">
+          <h2 class="cv-label" data-lang="ru">Стек</h2>
+          <h2 class="cv-label" data-lang="en">Technical Stack</h2>
+          <dl class="stack-list">
+            <div class="stack-row">
+              <dt data-lang="ru">Разработка</dt>
+              <dt data-lang="en">Languages &amp; Web</dt>
+              <dd>Python (asyncio, aiogram, Telethon, aiohttp), JavaScript, HTML5, CSS3, WebGL</dd>
+            </div>
+            <div class="stack-row">
+              <dt data-lang="ru">API и данные</dt>
+              <dt data-lang="en">APIs &amp; Data</dt>
+              <dd>SQLite, HTTP/REST, webhooks, Telegram Mini Apps, Google Sheets API, Open Food Facts, Bybit API</dd>
+            </div>
+            <div class="stack-row">
+              <dt>LLM &amp; Automation</dt>
+              <dd>n8n, Groq, Cloudflare Workers AI, Vision OCR, OpenAI-compatible APIs</dd>
+            </div>
+            <div class="stack-row">
+              <dt data-lang="ru">Инфраструктура и ИБ</dt>
+              <dt data-lang="en">Infrastructure &amp; Security</dt>
+              <dd>Linux (Ubuntu), Docker, nginx, systemd, TLS, Yandex Cloud, Cloudflare Workers, CSP</dd>
+            </div>
+            <div class="stack-row">
+              <dt data-lang="ru">Тестирование</dt>
+              <dt data-lang="en">Testing</dt>
+              <dd data-lang="ru">pytest, моки сети, офлайн-тесты, Chrome CDP автопроверка</dt>
+              <dd data-lang="en">pytest, network mocks, offline tests, Chrome CDP browser QA</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="cv-section">
+          <h2 class="cv-label" data-lang="ru">Образование</h2>
+          <h2 class="cv-label" data-lang="en">Education</h2>
+          <p class="plain-note" data-lang="ru"><strong>ITHUB College, Москва</strong><br>Информационная безопасность (2 курс). Сети TCP/IP, Active Directory, криптография, 152-ФЗ.</p>
+          <p class="plain-note" data-lang="en"><strong>ITHUB College, Moscow</strong><br>Information Security (Year 2). TCP/IP networking, Active Directory, cryptography, compliance.</p>
+        </section>
+
+        <section class="cv-section">
+          <h2 class="cv-label" data-lang="ru">Аппаратные исследования</h2>
+          <h2 class="cv-label" data-lang="en">Hardware &amp; RF</h2>
+          <p class="plain-note" data-lang="ru">Беспроводные протоколы Sub-GHz, NFC и BLE; практические эксперименты с LilyGO T-Embed CC1101 (Bruce).</p>
+          <p class="plain-note" data-lang="en">Sub-GHz, NFC, and BLE protocol analysis; hands-on RF experiments on LilyGO T-Embed CC1101 (Bruce).</p>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="print-foot">
+      <span>toyotii.github.io · @becarefulx</span>
+      <span data-lang="ru">Тимофей · Москва</span>
+      <span data-lang="en">Timofey · Moscow</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const pdfLink = document.getElementById('pdf-download');
+      const btns = [...document.querySelectorAll('[data-set-lang]')];
+      function setLang(lang) {
+        const next = lang === 'en' ? 'en' : 'ru';
+        root.lang = next;
+        btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === next)));
+        if (pdfLink) pdfLink.href = next === 'en' ? 'cv/tim-cv-en.pdf' : 'cv/tim-cv-ru.pdf';
+      }
+      const params = new URLSearchParams(location.search);
+      if (params.get('lang') === 'en') setLang('en');
+      btns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+    })();
+  </script>
+</body>
+</html>
