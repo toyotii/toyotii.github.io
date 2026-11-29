@@ -448,13 +448,23 @@
       const st = getComputedStyle(titleEl);
       const cx = titleEl.offsetLeft;
       const cy = titleEl.offsetTop;
+      const fs = parseFloat(st.fontSize);
+      const lh = parseFloat(st.lineHeight) || fs * 0.85;
+      const lines = [...titleEl.querySelectorAll('span')];
       pCtx.save();
       pCtx.font = st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
       if ('letterSpacing' in pCtx) pCtx.letterSpacing = st.letterSpacing;
       pCtx.fillStyle = '#ffffff';
       pCtx.textAlign = 'center';
       pCtx.textBaseline = 'middle';
-      pCtx.fillText(titleEl.textContent.trim(), cx, cy + parseFloat(st.fontSize) * 0.03);
+      if (lines.length) {
+        const startY = cy - ((lines.length - 1) * lh) * 0.5 + fs * 0.03;
+        lines.forEach((span, idx) => {
+          pCtx.fillText(span.textContent.trim(), cx, startY + idx * lh);
+        });
+      } else {
+        pCtx.fillText(titleEl.textContent.trim(), cx, cy + fs * 0.03);
+      }
       pCtx.restore();
     }
 
