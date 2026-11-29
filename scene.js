@@ -37,6 +37,11 @@
     uniform vec2 radiusClip;
     uniform vec2 lightOffset;
     uniform float focus, tilt, roll, yaw, dimOthers, shardId, enter;
+    uniform vec3 uPlanes[6];
+    uniform vec3 uChips2D[3];
+    uniform vec3 uScoopC[3];
+    uniform vec3 uScoopR[3];
+    uniform vec4 uCrack;
     varying vec2 localPos;
 
     mat3 rotX(float a) {
@@ -63,43 +68,19 @@
       return mix(b, a, h) + k * h * (1.0 - h);
     }
 
-    // Non-convex fractured plate-glass 2D silhouette with conchoidal edge bites ("сколы")
-    float sdShard2D(vec2 p, float id) {
+    // Branchless fractured plate-glass 2D silhouette with conchoidal edge bites ("сколы")
+    float sdShard2D(vec2 p) {
       const float k = 0.004;
       const float kc = 0.006;
-      float d = -1.0;
-      if (id < 0.5) {
-        // Shard 0: jagged left diagonal glass splinter
-        d = dot(p, vec2(-0.3387, -0.9409)) - 0.6872;
-        d = smax(d, dot(p, vec2(0.3872, -0.9220)) - 0.5727, k);
-        d = smax(d, dot(p, vec2(0.9948, -0.1015)) - 0.8820, k);
-        d = smax(d, dot(p, vec2(-0.0702, 0.9975)) - 0.6508, k);
-        d = smax(d, dot(p, vec2(-0.8102, 0.5861)) - 0.7361, k);
-        d = smax(d, -(length(p - vec2(-0.18, 0.86)) - 0.36), kc);
-        d = smax(d, -(length(p - vec2(0.64, -0.66)) - 0.38), kc);
-        d = smax(d, -(length(p - vec2(-0.94, 0.24)) - 0.26), kc);
-      } else if (id < 1.5) {
-        // Shard 1: tall asymmetric shattered crystal blade
-        d = dot(p, vec2(-0.6585, -0.7526)) - 0.8466;
-        d = smax(d, dot(p, vec2(0.0854, -0.9963)) - 0.8529, k);
-        d = smax(d, dot(p, vec2(0.9573, -0.2890)) - 0.6391, k);
-        d = smax(d, dot(p, vec2(0.8538, 0.5206)) - 0.7568, k);
-        d = smax(d, dot(p, vec2(-0.5704, 0.8214)) - 0.7338, k);
-        d = smax(d, dot(p, vec2(-0.9643, 0.2647)) - 0.6111, k);
-        d = smax(d, -(length(p - vec2(-0.86, 0.14)) - 0.38), kc);
-        d = smax(d, -(length(p - vec2(0.76, 0.68)) - 0.36), kc);
-        d = smax(d, -(length(p - vec2(0.72, -0.56)) - 0.30), kc);
-      } else {
-        // Shard 2: horizontal-diagonal glass splinter with needle tip
-        d = dot(p, vec2(-0.5039, -0.8638)) - 0.7342;
-        d = smax(d, dot(p, vec2(0.1266, -0.9919)) - 0.5893, k);
-        d = smax(d, dot(p, vec2(0.8758, -0.4826)) - 0.7589, k);
-        d = smax(d, dot(p, vec2(0.0767, 0.9971)) - 0.5445, k);
-        d = smax(d, dot(p, vec2(-0.7809, 0.6247)) - 0.7059, k);
-        d = smax(d, -(length(p - vec2(0.14, 0.78)) - 0.36), kc);
-        d = smax(d, -(length(p - vec2(-0.54, -0.72)) - 0.34), kc);
-        d = smax(d, -(length(p - vec2(0.84, -0.44)) - 0.36), kc);
-      }
+      float d = dot(p, uPlanes[0].xy) - uPlanes[0].z;
+      d = smax(d, dot(p, uPlanes[1].xy) - uPlanes[1].z, k);
+      d = smax(d, dot(p, uPlanes[2].xy) - uPlanes[2].z, k);
+      d = smax(d, dot(p, uPlanes[3].xy) - uPlanes[3].z, k);
+      d = smax(d, dot(p, uPlanes[4].xy) - uPlanes[4].z, k);
+      d = smax(d, dot(p, uPlanes[5].xy) - uPlanes[5].z, k);
+      d = smax(d, -(length(p - uChips2D[0].xy) - uChips2D[0].z), kc);
+      d = smax(d, -(length(p - uChips2D[1].xy) - uChips2D[1].z), kc);
+      d = smax(d, -(length(p - uChips2D[2].xy) - uChips2D[2].z), kc);
       return d;
     }
 
@@ -109,10 +90,8 @@
       return length(pa - ba * h);
     }
 
-    float crackDist2D(vec2 p, float id) {
-      if (id < 0.5) return sdSegment2D(p, vec2(0.24, 0.36), vec2(0.82, 0.62));
-      if (id < 1.5) return sdSegment2D(p, vec2(-0.18, 0.42), vec2(0.26, 0.94));
-      return sdSegment2D(p, vec2(-0.62, 0.24), vec2(-0.16, 0.52));
+    float crackDist2D(vec2 p) {
+      return sdSegment2D(p, uCrack.xy, uCrack.zw);
     }
 
     float sdEllipsoidScoop(vec3 p, vec3 c, vec3 r) {
@@ -123,59 +102,46 @@
     }
 
     // Sculpted 3D conchoidal rim bevels ("сколы"): carves angled crescent scoops strictly along fractured outer edges
-    vec2 evalChipBevels(vec3 p, float id) {
-      float scoop = 9.0;
-      float edgeWave = 0.0;
-      if (id < 0.5) {
-        float c1 = sdEllipsoidScoop(p, vec3(-0.18, 0.82, 0.145), vec3(0.36, 0.22, 0.128));
-        float c2 = sdEllipsoidScoop(p, vec3(0.64, -0.62, -0.145), vec3(0.38, 0.24, 0.128));
-        float c3 = sdEllipsoidScoop(p, vec3(-0.92, 0.24, 0.148), vec3(0.24, 0.28, 0.126));
-        scoop = min(c1, min(c2, c3));
-        edgeWave = min(length(p.xy - vec2(-0.18, 0.82)), min(length(p.xy - vec2(0.64, -0.62)), length(p.xy - vec2(-0.92, 0.24))));
-      } else if (id < 1.5) {
-        float c1 = sdEllipsoidScoop(p, vec3(-0.82, 0.14, 0.145), vec3(0.24, 0.36, 0.128));
-        float c2 = sdEllipsoidScoop(p, vec3(0.74, 0.64, -0.145), vec3(0.34, 0.30, 0.128));
-        float c3 = sdEllipsoidScoop(p, vec3(0.70, -0.54, 0.148), vec3(0.28, 0.26, 0.126));
-        scoop = min(c1, min(c2, c3));
-        edgeWave = min(length(p.xy - vec2(-0.82, 0.14)), min(length(p.xy - vec2(0.74, 0.64)), length(p.xy - vec2(0.70, -0.54))));
-      } else {
-        float c1 = sdEllipsoidScoop(p, vec3(0.14, 0.74, 0.145), vec3(0.36, 0.22, 0.128));
-        float c2 = sdEllipsoidScoop(p, vec3(-0.54, -0.68, -0.145), vec3(0.34, 0.24, 0.128));
-        float c3 = sdEllipsoidScoop(p, vec3(0.82, -0.42, 0.148), vec3(0.34, 0.24, 0.126));
-        scoop = min(c1, min(c2, c3));
-        edgeWave = min(length(p.xy - vec2(0.14, 0.74)), min(length(p.xy - vec2(-0.54, -0.68)), length(p.xy - vec2(0.82, -0.42))));
-      }
+    vec2 evalChipBevels(vec3 p) {
+      float c1 = sdEllipsoidScoop(p, uScoopC[0], uScoopR[0]);
+      float c2 = sdEllipsoidScoop(p, uScoopC[1], uScoopR[1]);
+      float c3 = sdEllipsoidScoop(p, uScoopC[2], uScoopR[2]);
+      float scoop = min(c1, min(c2, c3));
+      float edgeWave = min(
+        length(p.xy - uScoopC[0].xy),
+        min(length(p.xy - uScoopC[1].xy), length(p.xy - uScoopC[2].xy))
+      );
       return vec2(scoop, edgeWave);
     }
 
     // 3D thick plate glass slab sculpted with conchoidal rim chips & subtle Wallner ripples along edges
-    float sdShard(vec3 p, float id) {
-      float poly = sdShard2D(p.xy, id);
+    float sdShard(vec3 p) {
+      float poly = sdShard2D(p.xy);
       const float halfThick = 0.094;
       const float B = 0.014;
       vec2 q = vec2(poly + B, abs(p.z) - (halfThick - B));
       float d = min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - B;
 
-      vec2 sc = evalChipBevels(p, id);
+      vec2 sc = evalChipBevels(p);
       d = smax(d, -sc.x, 0.004);
 
       // Subtle Wallner fracture ripples strictly near broken edges & conchoidal scoops
       float rimZone = max(smoothstep(0.040, 0.0, abs(sc.x)), smoothstep(-0.028, 0.006, poly));
       float wallner = 0.0012 * sin(sc.y * 54.0 + p.x * 12.0 - p.y * 10.0) * rimZone;
       // Subtle refractive step crease (non-glowing natural glass cleave)
-      float cd = crackDist2D(p.xy, id);
+      float cd = crackDist2D(p.xy);
       float crackStep = -0.0012 * exp(-pow(cd / 0.009, 2.0)) * smoothstep(0.03, 0.08, abs(p.z));
       return d + wallner + crackStep;
     }
 
-    vec3 calcNormal(vec3 p, float id) {
+    vec3 calcNormal(vec3 p) {
       const float e = 0.0014;
       vec2 k = vec2(1.0, -1.0);
       return normalize(
-        k.xyy * sdShard(p + k.xyy * e, id) +
-        k.yyx * sdShard(p + k.yyx * e, id) +
-        k.yxy * sdShard(p + k.yxy * e, id) +
-        k.xxx * sdShard(p + k.xxx * e, id)
+        k.xyy * sdShard(p + k.xyy * e) +
+        k.yyx * sdShard(p + k.yyx * e) +
+        k.yxy * sdShard(p + k.yxy * e) +
+        k.xxx * sdShard(p + k.xxx * e)
       );
     }
 
@@ -210,24 +176,16 @@
       return texture2D(plate, clamp(uv, 0.002, 0.998)).rgb;
     }
 
-    vec3 traceSpectralRay(vec3 p1, vec3 rd, vec3 n1, float ior, mat3 rotM, float id, vec3 petrol, vec2 lOff) {
-      vec3 rdIn = refract(rd, n1, 1.0 / ior);
-      vec3 p = p1 + rdIn * 0.010;
-      float t = 0.0;
-      for (int i = 0; i < 18; i++) {
-        float d = -sdShard(p, id);
-        if (d < 0.0014 || t > 1.8) break;
-        t += max(d * 0.72, 0.0022);
-        p = p1 + rdIn * (0.010 + t);
-      }
-      vec3 n2 = calcNormal(p, id);
+    vec3 sampleSpectral(vec3 p1, vec3 rdL, vec3 n1, vec3 n2, float tIn, float ior, mat3 rotM, vec3 petrol, vec2 lOff) {
+      vec3 rdIn = refract(rdL, n1, 1.0 / ior);
+      vec3 pExit = p1 + rdIn * (0.010 + tIn);
       vec3 rdOut = refract(rdIn, -n2, ior);
       float tir = 0.0;
       if (dot(rdOut, rdOut) < 0.001) {
         rdOut = reflect(rdIn, -n2);
         tir = 1.0;
       }
-      vec3 pW = mulT(rotM, p);
+      vec3 pW = mulT(rotM, pExit);
       vec3 dirW = normalize(mulT(rotM, rdOut));
       vec3 c = sampleBackdrop(pW, dirW, petrol, lOff);
       if (tir > 0.5) {
@@ -253,23 +211,30 @@
       if (discr >= 0.0) {
         float tStart = max(0.0, -b - sqrt(discr));
         float tEnd = -b + sqrt(discr);
-        tHit = tStart;
-        for (int i = 0; i < 36; i++) {
-          vec3 p = roL + rdL * tHit;
-          float d = sdShard(p, shardId);
-          if (d < 0.0012) {
-            hit = true;
-            break;
+        float invZ = 1.0 / (abs(rdL.z) < 0.0001 ? -0.0001 : rdL.z);
+        float tz1 = (0.14 - roL.z) * invZ;
+        float tz2 = (-0.14 - roL.z) * invZ;
+        tStart = max(tStart, min(tz1, tz2));
+        tEnd = min(tEnd, max(tz1, tz2));
+        if (tStart <= tEnd) {
+          tHit = tStart;
+          for (int i = 0; i < 20; i++) {
+            vec3 p = roL + rdL * tHit;
+            float d = sdShard(p);
+            if (d < 0.0012) {
+              hit = true;
+              break;
+            }
+            tHit += max(d * 0.65, 0.0015);
+            if (tHit > tEnd) break;
           }
-          tHit += max(d * 0.65, 0.0015);
-          if (tHit > tEnd) break;
         }
       }
 
       if (!hit) {
         float tPlane0 = -roL.z / rdL.z;
         vec2 p0 = roL.xy + rdL.xy * tPlane0;
-        float edgeDist = sdShard2D(p0, shardId);
+        float edgeDist = sdShard2D(p0);
         if (edgeDist > -0.015 && edgeDist < 0.11) {
           float sh = exp(-pow(max(0.0, edgeDist) / 0.044, 2.0)) * 0.48 * enter;
           gl_FragColor = vec4(0.01, 0.01, 0.015, sh);
@@ -279,9 +244,9 @@
       }
 
       vec3 p1 = roL + rdL * tHit;
-      vec3 n1 = calcNormal(p1, shardId);
-      float poly1 = sdShard2D(p1.xy, shardId);
-      vec2 sc1 = evalChipBevels(p1, shardId);
+      vec3 n1 = calcNormal(p1);
+      float poly1 = sdShard2D(p1.xy);
+      vec2 sc1 = evalChipBevels(p1);
       float isChip = smoothstep(0.032, 0.0, abs(sc1.x));
       float isRimBevel = smoothstep(-0.045, 0.0, poly1);
       float isSide = 1.0 - smoothstep(0.016, 0.074, abs(p1.z));
@@ -302,13 +267,13 @@
       vec3 rdInG = refract(rdL, n1, 1.0 / 1.52);
       vec3 p2 = p1 + rdInG * 0.010;
       float tIn = 0.0;
-      for (int i = 0; i < 24; i++) {
-        float d = -sdShard(p2, shardId);
+      for (int i = 0; i < 10; i++) {
+        float d = -sdShard(p2);
         if (d < 0.0014 || tIn > 1.8) break;
         tIn += max(d * 0.72, 0.0022);
         p2 = p1 + rdInG * (0.010 + tIn);
       }
-      vec3 n2 = calcNormal(p2, shardId);
+      vec3 n2 = calcNormal(p2);
       vec3 rdOutG = refract(rdInG, -n2, 1.52);
       float tirG = 0.0;
       if (dot(rdOutG, rdOutG) < 0.001) {
@@ -320,10 +285,10 @@
 
       vec3 sG = sampleBackdrop(p2W, dirGW, petrol, lightOffset);
       if (tirG > 0.5) sG = mix(sG, studioEnv(dirGW, petrol, lightOffset) + vec3(0.76, 0.90, 0.98) * 0.22, 0.58);
-      vec3 sR = traceSpectralRay(p1, rdL, n1, iR, rotM, shardId, petrol, lightOffset);
-      vec3 sY = traceSpectralRay(p1, rdL, n1, iY, rotM, shardId, petrol, lightOffset);
-      vec3 sC = traceSpectralRay(p1, rdL, n1, iC, rotM, shardId, petrol, lightOffset);
-      vec3 sB = traceSpectralRay(p1, rdL, n1, iB, rotM, shardId, petrol, lightOffset);
+      vec3 sR = sampleSpectral(p1, rdL, n1, n2, tIn, iR, rotM, petrol, lightOffset);
+      vec3 sY = sampleSpectral(p1, rdL, n1, n2, tIn, iY, rotM, petrol, lightOffset);
+      vec3 sC = sampleSpectral(p1, rdL, n1, n2, tIn, iC, rotM, petrol, lightOffset);
+      vec3 sB = sampleSpectral(p1, rdL, n1, n2, tIn, iB, rotM, petrol, lightOffset);
 
       vec3 refracted = vec3(
         sR.r * 0.70 + sY.r * 0.30,
@@ -355,7 +320,7 @@
       col += shoulderRim * rimPetrol * directionalCatch * (0.42 + 0.56 * isSide);
 
       // Subtle natural silver/cobalt internal cleave glint
-      float cd = crackDist2D(p1.xy, shardId);
+      float cd = crackDist2D(p1.xy);
       float crackGlow = exp(-pow(cd / 0.0045, 2.0)) * smoothstep(-0.03, 0.015, -poly1);
       col += crackGlow * mix(vec3(0.96, 0.98, 1.0), petrol, 0.35) * 0.26;
 
@@ -377,27 +342,63 @@
     }
   `;
 
-  function compile(type, source) {
+  const SHARDS = [
+    {
+      planes: new Float32Array([
+        -0.3387, -0.9409, 0.6872,
+         0.3872, -0.9220, 0.5727,
+         0.9948, -0.1015, 0.8820,
+        -0.0702,  0.9975, 0.6508,
+        -0.8102,  0.5861, 0.7361,
+         0.0,     0.0,    9.0,
+      ]),
+      chips2D: new Float32Array([-0.18, 0.86, 0.36, 0.64, -0.66, 0.38, -0.94, 0.24, 0.26]),
+      scoopC: new Float32Array([-0.18, 0.82, 0.145, 0.64, -0.62, -0.145, -0.92, 0.24, 0.148]),
+      scoopR: new Float32Array([0.36, 0.22, 0.128, 0.38, 0.24, 0.128, 0.24, 0.28, 0.126]),
+      crack: new Float32Array([0.24, 0.36, 0.82, 0.62]),
+    },
+    {
+      planes: new Float32Array([
+        -0.6585, -0.7526, 0.8466,
+         0.0854, -0.9963, 0.8529,
+         0.9573, -0.2890, 0.6391,
+         0.8538,  0.5206, 0.7568,
+        -0.5704,  0.8214, 0.7338,
+        -0.9643,  0.2647, 0.6111,
+      ]),
+      chips2D: new Float32Array([-0.86, 0.14, 0.38, 0.76, 0.68, 0.36, 0.72, -0.56, 0.30]),
+      scoopC: new Float32Array([-0.82, 0.14, 0.145, 0.74, 0.64, -0.145, 0.70, -0.54, 0.148]),
+      scoopR: new Float32Array([0.24, 0.36, 0.128, 0.34, 0.30, 0.128, 0.28, 0.26, 0.126]),
+      crack: new Float32Array([-0.18, 0.42, 0.26, 0.94]),
+    },
+    {
+      planes: new Float32Array([
+        -0.5039, -0.8638, 0.7342,
+         0.1266, -0.9919, 0.5893,
+         0.8758, -0.4826, 0.7589,
+         0.0767,  0.9971, 0.5445,
+        -0.7809,  0.6247, 0.7059,
+         0.0,     0.0,    9.0,
+      ]),
+      chips2D: new Float32Array([0.14, 0.78, 0.36, -0.54, -0.72, 0.34, 0.84, -0.44, 0.36]),
+      scoopC: new Float32Array([0.14, 0.74, 0.145, -0.54, -0.68, -0.145, 0.82, -0.42, 0.148]),
+      scoopR: new Float32Array([0.36, 0.22, 0.128, 0.34, 0.24, 0.128, 0.34, 0.24, 0.126]),
+      crack: new Float32Array([-0.62, 0.24, -0.16, 0.52]),
+    },
+  ];
+
+  function createShader(type, source) {
     const s = gl.createShader(type);
     gl.shaderSource(s, source);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(s) || 'Shader compile error');
-    }
     return s;
   }
 
+  const parallelExt = gl.getExtension('KHR_parallel_shader_compile');
   const program = gl.createProgram();
-  gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexSrc));
-  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentSrc));
+  gl.attachShader(program, createShader(gl.VERTEX_SHADER, vertexSrc));
+  gl.attachShader(program, createShader(gl.FRAGMENT_SHADER, fragmentSrc));
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-  gl.useProgram(program);
-
-  const u = Object.fromEntries(
-    ['center', 'radiusClip', 'lightOffset', 'tilt', 'roll', 'yaw', 'focus', 'dimOthers', 'shardId', 'enter']
-      .map(k => [k, gl.getUniformLocation(program, k)])
-  );
 
   const verts = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
   const idx = new Uint16Array([0, 1, 2, 2, 1, 3]);
@@ -405,13 +406,39 @@
   const vbo = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
   gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
-  const paramLoc = gl.getAttribLocation(program, 'param');
-  gl.enableVertexAttribArray(paramLoc);
-  gl.vertexAttribPointer(paramLoc, 2, gl.FLOAT, false, 0, 0);
 
   const ibo = gl.createBuffer();
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+
+  let u = null;
+  let programReady = false;
+  let programFailed = false;
+
+  function ensureProgram() {
+    if (programReady) return true;
+    if (programFailed) return false;
+    if (parallelExt && !gl.getProgramParameter(program, parallelExt.COMPLETION_STATUS_KHR)) {
+      return false;
+    }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      programFailed = true;
+      return false;
+    }
+    gl.useProgram(program);
+    u = Object.fromEntries(
+      ['center', 'radiusClip', 'lightOffset', 'tilt', 'roll', 'yaw', 'focus', 'dimOthers', 'shardId', 'enter',
+       'uPlanes', 'uChips2D', 'uScoopC', 'uScoopR', 'uCrack']
+        .map(k => [k, gl.getUniformLocation(program, k)])
+    );
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    const paramLoc = gl.getAttribLocation(program, 'param');
+    gl.enableVertexAttribArray(paramLoc);
+    gl.vertexAttribPointer(paramLoc, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    programReady = true;
+    return true;
+  }
 
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -525,7 +552,6 @@
   function draw(now) {
     frame = 0;
     if (!visible || document.hidden) return;
-    if (!startTime) startTime = now;
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
     last = now;
     clock += motion.matches ? 0 : dt;
@@ -545,6 +571,11 @@
     }
 
     if (plateDirty) updatePlate(w, h);
+    if (!ensureProgram()) {
+      if (!programFailed) request();
+      return;
+    }
+    if (!startTime) startTime = now;
 
     const progress = motion.matches ? 0 : Math.min(1, scrollY / Math.max(1, innerHeight * 0.9));
     const rawDisp = motion.matches ? 0 : Math.max(0, Math.min(1, scrollY / Math.max(1, innerHeight * 0.72)));
@@ -621,6 +652,12 @@
       link.style.opacity = motion.matches ? '1' : Math.max(0, 1 - disp * 1.55).toFixed(3);
       link.style.pointerEvents = disp > 0.55 ? 'none' : '';
 
+      const sh = SHARDS[i];
+      gl.uniform3fv(u.uPlanes, sh.planes);
+      gl.uniform3fv(u.uChips2D, sh.chips2D);
+      gl.uniform3fv(u.uScoopC, sh.scoopC);
+      gl.uniform3fv(u.uScoopR, sh.scoopR);
+      gl.uniform4fv(u.uCrack, sh.crack);
       gl.uniform2f(u.center, 2 * cx - 1, 1 - 2 * cy);
       gl.uniform2f(u.radiusClip, rxClip, ryClip);
       gl.uniform1f(u.tilt, tilt);
