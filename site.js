@@ -28,12 +28,40 @@
     }
   }
 
-  // Smooth anchor scrolling across open sections
+  // Top-level accordion sections (About, Work)
+  const accordions = [...document.querySelectorAll('.accordion')];
+
+  function setAccordion(section, open) {
+    const trigger = section.querySelector('.acc-trigger');
+    const panel = section.querySelector('.acc-panel');
+    if (!trigger || !panel) return;
+    trigger.setAttribute('aria-expanded', String(open));
+    panel.classList.toggle('is-open', open);
+    panel.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      panel.removeAttribute('inert');
+    } else {
+      panel.setAttribute('inert', '');
+    }
+  }
+
+  accordions.forEach(section => {
+    const trigger = section.querySelector('.acc-trigger');
+    if (!trigger) return;
+    trigger.addEventListener('click', () => {
+      const currentlyOpen = trigger.getAttribute('aria-expanded') === 'true';
+      setAccordion(section, !currentlyOpen);
+    });
+  });
+
   function openTarget(hash, scroll) {
     const id = (hash || '').replace(/^#/, '');
     if (!id) return;
     const target = document.getElementById(id);
     if (!target) return;
+    if (target.classList.contains('accordion')) {
+      setAccordion(target, true);
+    }
     if (scroll) {
       target.scrollIntoView({ behavior: quiet.matches ? 'auto' : 'smooth', block: 'start' });
     }
@@ -51,7 +79,7 @@
       openTarget(hash, true);
       const target = document.getElementById(hash.slice(1));
       if (!target) return;
-      const focusable = target.querySelector('input, button, a') || target;
+      const focusable = target.querySelector('.acc-trigger, input, a, button') || target;
       if (focusable === target) target.tabIndex = -1;
       focusable.focus({ preventScroll: true });
     });
@@ -65,21 +93,14 @@
     openTarget(location.hash, true);
   }
 
-  // Horizontal Project Carousel + Laptop Showcase + Architectural Blueprint
-  const workSection = document.getElementById('work');
-  const cards = [...document.querySelectorAll('.case-card')];
-  const dots = [...document.querySelectorAll('.car-dot')];
-  const prevBtn = document.querySelector('.car-prev');
-  const nextBtn = document.querySelector('.car-next');
-  const carCount = document.querySelector('.car-count');
-  const workCounter = document.getElementById('work-counter');
+  // Project case rows + laptop display + Architectural X-Ray Blueprint switcher
+  const cases = [...document.querySelectorAll('.case')];
   const laptop = document.querySelector('.laptop');
-  const laptopStage = laptop ? laptop.querySelector('.laptop-stage') : null;
-  const caseStage = document.querySelector('.case-stage');
   const screenImg = laptop ? laptop.querySelector('.screen-frame img') : null;
   const capTitle = laptop ? laptop.querySelector('.cap-title') : null;
   const capMeta = laptop ? laptop.querySelector('.cap-meta') : null;
   const capNote = laptop ? laptop.querySelector('.cap-note') : null;
+  const laptopLabel = laptop ? laptop.querySelector('.laptop-label') : null;
   const enlargeBtn = laptop ? laptop.querySelector('.enlarge') : null;
   const blueprint = laptop ? laptop.querySelector('.screen-blueprint') : null;
   const bpTag = blueprint ? blueprint.querySelector('.bp-tag') : null;
@@ -89,7 +110,18 @@
   const bpStack = blueprint ? blueprint.querySelector('.bp-stack') : null;
   const modeBtns = laptop ? [...laptop.querySelectorAll('.mode-switch button')] : [];
 
-  let activeIndex = Math.max(0, cards.findIndex(c => c.classList.contains('is-active')));
+  function setCaseOpen(item, open) {
+    const trigger = item.querySelector('.case-trigger');
+    const panel = item.querySelector('.case-panel');
+    item.classList.toggle('is-open', open);
+    if (trigger) trigger.setAttribute('aria-expanded', String(open));
+    if (panel) {
+      panel.classList.toggle('is-open', open);
+      panel.setAttribute('aria-hidden', String(!open));
+      if (open) panel.removeAttribute('inert');
+      else panel.setAttribute('inert', '');
+    }
+  }
 
   function renderBlueprint(item) {
     if (!blueprint || !item) return;
@@ -137,99 +169,52 @@
     btn.addEventListener('click', () => setLaptopMode(btn.dataset.mode));
   });
 
-  function goToProject(nextIndex, direction = 1, animate = true) {
-    if (!cards.length) return;
-    const len = cards.length;
-    const idx = ((nextIndex % len) + len) % len;
-    activeIndex = idx;
-    const item = cards[idx];
-
-    cards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
-    dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === idx)));
-    if (carCount) carCount.textContent = `${idx + 1} / ${len}`;
-    if (workCounter) workCounter.textContent = `Проект ${idx + 1} из ${len}`;
-
-    if (laptop && screenImg) {
-      const { kind, screen, alt, title, meta, note } = item.dataset;
-      laptop.dataset.kind = kind || 'site';
-      screenImg.src = 'assets/' + screen;
-      screenImg.alt = alt || '';
-      if (capTitle) capTitle.textContent = title || '';
-      if (capMeta) capMeta.textContent = meta || '';
-      if (capNote) capNote.textContent = note || '';
-      renderBlueprint(item);
-    }
-
+  function activateCase(item, animate = true) {
+    cases.forEach(other => setCaseOpen(other, other === item));
+    if (!laptop || !screenImg) return;
+    const { kind, screen, alt, title, meta, note } = item.dataset;
+    laptop.dataset.kind = kind || 'site';
+    screenImg.src = 'assets/' + screen;
+    screenImg.alt = alt || '';
+    if (capTitle) capTitle.textContent = title || '';
+    if (capMeta) capMeta.textContent = meta || '';
+    if (capNote) capNote.textContent = note || '';
+    if (laptopLabel) laptopLabel.textContent = alt || '';
+    renderBlueprint(item);
     if (animate && !quiet.matches) {
-      const shift = direction >= 0 ? 18 : -18;
-      item.animate(
-        [{ opacity: 0, transform: `translateX(${shift}px)` }, { opacity: 1, transform: 'translateX(0)' }],
-        { duration: 300, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
-      );
-      const frame = laptop ? laptop.querySelector('.screen-frame') : null;
+      const frame = laptop.querySelector('.screen-frame');
       if (frame) {
-        const clipStart = direction >= 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
         frame.animate(
           [
-            { clipPath: clipStart, transform: 'scale(1.02)' },
+            { clipPath: 'inset(0 0 100% 0)', transform: 'scale(1.03)' },
             { clipPath: 'inset(0 0 0 0)', transform: 'scale(1)' }
           ],
-          { duration: 340, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
         );
       }
-      const cap = laptop ? laptop.querySelector('.screen-caption') : null;
-      const kind = item.dataset.kind;
+      const cap = laptop.querySelector('.screen-caption');
       if (cap && (kind === 'mobile' || kind === 'schedule')) {
-        [...cap.children].forEach((el, k) => {
+        [...cap.children].forEach((el, idx) => {
           el.animate(
             [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
-            { duration: 260, delay: k * 35, fill: 'both', easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+            { duration: 280, delay: idx * 35, fill: 'both', easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
           );
         });
       }
     }
   }
 
-  if (cards.length) {
-    goToProject(activeIndex, 1, false);
-    prevBtn?.addEventListener('click', () => goToProject(activeIndex - 1, -1, true));
-    nextBtn?.addEventListener('click', () => goToProject(activeIndex + 1, 1, true));
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => {
-        if (i === activeIndex) return;
-        goToProject(i, i > activeIndex ? 1 : -1, true);
-      });
-    });
+  const initialCase = cases.find(c => c.classList.contains('is-open')) || cases[0];
+  if (initialCase) activateCase(initialCase, false);
 
-    workSection?.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        goToProject(activeIndex - 1, -1, true);
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        goToProject(activeIndex + 1, 1, true);
-      }
+  cases.forEach(item => {
+    const trigger = item.querySelector('.case-trigger');
+    if (!trigger) return;
+    trigger.addEventListener('click', () => {
+      if (item.classList.contains('is-open')) return;
+      activateCase(item, true);
     });
-
-    // Touch horizontal swipe without blocking vertical page scroll
-    [laptopStage, caseStage].forEach(area => {
-      if (!area) return;
-      let startX = 0, startY = 0;
-      area.addEventListener('touchstart', e => {
-        if (e.touches.length !== 1) return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-      }, { passive: true });
-      area.addEventListener('touchend', e => {
-        if (!e.changedTouches.length) return;
-        const dx = e.changedTouches[0].clientX - startX;
-        const dy = e.changedTouches[0].clientY - startY;
-        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-          goToProject(activeIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1, true);
-        }
-      }, { passive: true });
-    });
-  }
+  });
 
   // Lightbox viewer
   const viewer = document.querySelector('.viewer');
@@ -328,18 +313,18 @@
       const win = window.open(tgUrl, '_blank', 'noopener,noreferrer');
       status.textContent = win
         ? 'Открыл Telegram с готовым брифом.'
-        : 'Если вкладка не открылась, скопируйте текст или нажмите @becarefulx.';
+        : 'Если вкладка не открылась, скопируйте бриф или нажмите @becarefulx.';
     });
 
     copyBriefBtn?.addEventListener('click', async () => {
       const copied = await copyText(buildBriefText());
-      status.textContent = copied ? 'Текст скопирован в буфер.' : 'Выделите и скопируйте текст вручную.';
+      status.textContent = copied ? 'Бриф скопирован в буфер.' : 'Выделите и скопируйте текст вручную.';
     });
   }
 
   // Emberform smooth crystal cursor + 1px divider light caustics on fine-pointer desktop
   const cursor = document.querySelector('.cursor');
-  const causticEls = [...document.querySelectorAll('.legend, .section-block, .contact')];
+  const causticEls = [...document.querySelectorAll('.legend, .accordion, .contact')];
   let cx = 0, cy = 0, tx = 0, ty = 0, lastX = 0, lastY = 0;
   let cursorRaf = 0, causticRaf = 0, lastTime = 0;
 
@@ -373,6 +358,7 @@
     cx += (tx - cx) * mix;
     cy += (ty - cy) * mix;
     if (cursor) {
+      // Translate uses independent CSS property so rotate(45deg) and scale() pivot around cursor center
       cursor.style.translate = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
     }
     if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.15) {
