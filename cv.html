@@ -349,9 +349,145 @@
         color: var(--muted);
       }
     }
+    .skip, .specimen { display: none; }
+    @media screen {
+      :root {
+        --bg: #f5f2eb;
+        --ink: #171a1c;
+        --ink-2: #383b3b;
+        --muted: #555954;
+        --line: #cdcac1;
+        --line-strong: #787973;
+        --accent: #a6380c;
+        --gutter: clamp(20px, 4.7vw, 90px);
+        --bar: 76px;
+      }
+      body { padding: 0; }
+      :focus-visible { outline: 3px solid #1567bd; outline-offset: 3px; }
+      .skip:focus { display: block; position: fixed; top: 8px; left: 8px; background: white; z-index: 10; padding: 12px; }
+      .skip { display: block; position: absolute; left: -200vw; }
+      .cv-bar {
+        max-width: none; position: sticky; top: 0; z-index: 5; padding: 14px var(--gutter);
+        background: var(--bg); border-color: var(--ink); min-height: 76px;
+      }
+      .cv-back, .cv-btn, .lang-switch button { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+      .lang-switch button { min-width: 44px; justify-content: center; }
+      .cv-tools { gap: 8px; }
+      .cv-bar::after {
+        content: ""; position: absolute; bottom: -1px; left: 0; right: 0;
+        background: #c84a14; height: 3px; transform: scaleX(var(--read, 0)); transform-origin: left;
+      }
+      .folio {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 35vw);
+        align-items: start;
+      }
+      .sheet {
+        grid-row: 1; grid-column: 1; width: 100%; max-width: 1050px;
+        padding: clamp(40px, 6vw, 112px) var(--gutter) 10vh;
+        overflow-wrap: anywhere;
+      }
+      .sheet, .cv-section { scroll-margin-top: calc(var(--bar) + 24px); }
+      .specimen {
+        display: grid; grid-template-rows: minmax(0,1fr) auto;
+        position: sticky; top: var(--bar); grid-column: 2; grid-row: 1;
+        background: #050506; color: #f6f4ed; height: calc(100svh - var(--bar));
+        padding: 0 clamp(24px, 3vw, 56px) clamp(18px, 3vh, 40px);
+      }
+      .mineral { position: relative; min-height: 0; margin: 4% 0; overflow: hidden; }
+      .mineral img, .mineral svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+      .mineral img { clip-path: inset(0 0 var(--cut, 0%) 0); }
+      .mineral svg { color: #c4def4; stroke-width: .8; }
+      .mesh { clip-path: inset(var(--edge, 100%) 0 0 0); }
+      .mineral i {
+        position: absolute; left: 8%; right: 8%; bottom: var(--cut, 0%);
+        height: 1px; background: #ff9569; opacity: var(--scanning, 0);
+      }
+      .specimen nav { display: grid; }
+      .specimen nav a {
+        display: flex; align-items: baseline; gap: 20px; min-height: 44px; font-size: clamp(14px,1.12vw,18px);
+        color: #c8c8c3; border-top: 1px solid #363739; padding: 10px 0; line-height: 1.4;
+      }
+      .specimen nav b { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+      .specimen nav [aria-current], .specimen nav a:hover { color: white; border-color: #ff9569; }
+      .specimen nav [aria-current] b { color: #ff9569; }
+      .specimen nav [aria-current]::after { content: "↙"; margin-left: auto; }
+      .specimen a:focus-visible { outline-color: #ff9569; }
+      .sheet-head { grid-template-columns: minmax(0, 1fr); gap: 32px; border: none; padding: 0; }
+      .brand-row { flex-direction: column; align-items: start; gap: 28px; margin-bottom: 16px; }
+      .brand-row svg { width: 44px; height: 44px; }
+      .sheet-head h1 {
+        font-size: clamp(68px, 10vw, 168px); line-height: .87;
+        letter-spacing: -.014em; text-wrap: balance;
+      }
+      .role-line { font-size: clamp(19px, 1.65vw, 28px); line-height: 1.25; max-width: 34ch; }
+      .contacts-grid {
+        display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; text-align: left;
+        font-size: 14px; padding: 16px 0; border-block: 1px solid var(--line-strong);
+      }
+      .sheet a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
+      .sheet a:hover { color: var(--accent); }
+      .lead-summary { padding: 32px 0 0; font-size: clamp(18px,1.55vw,24px); line-height: 1.46; border: none; }
+      .cv-grid { display: block; padding: 0; counter-reset: chapter; }
+      .cv-section { counter-increment: chapter; margin: 64px 0 0; border-top: 2px solid var(--ink); }
+      .cv-label {
+        display: flex; align-items: baseline; gap: 14px; padding: 16px 0 24px;
+        font: 900 clamp(42px, 4.6vw, 76px)/.99 var(--display);
+        letter-spacing: 0; color: var(--ink); text-wrap: balance; overflow-wrap: normal;
+      }
+      .cv-label::before {
+        content: counter(chapter, decimal-leading-zero); font: 500 16px/1 var(--body);
+        color: var(--accent); font-variant-numeric: tabular-nums;
+      }
+      .item { margin: 0; padding: 18px 0 22px; }
+      .item-head { flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
+      .item-head h3 { font-size: clamp(19px,1.5vw,24px); line-height: 1.3; }
+      .item-meta { font-size: 14px; white-space: normal; font-variant-numeric: tabular-nums; }
+      .item li, .plain-note, .stack-row dd { font-size: clamp(16px,1.15vw,18px); line-height: 1.6; }
+      .item ul { gap: 10px; }
+      .item li { padding-left: 20px; }
+      .item li::before { content: "—"; color: var(--accent); }
+      .stack-list { gap: 0; }
+      .stack-row { display: grid; grid-template-columns: 32% 1fr; gap: 16px; padding: 15px 0; }
+      .stack-row dt { font-size: 16px; }
+    }
+    @media screen and (max-width: 820px), screen and (max-height: 470px) {
+      .folio { display: flex; flex-direction: column; }
+      .sheet { width: 100%; padding-top: 32px; }
+      .specimen { position: relative; top: auto; width: 100%; height: auto; padding: 0 var(--gutter); grid-template: auto / 33% 1fr; gap: 16px; }
+      .specimen nav { padding: 8px 0; }
+      .specimen nav a { gap: 10px; font-size: 14px; }
+      .specimen nav a:first-child { border: 0; }
+      .specimen nav [aria-current]::after { display: none; }
+      .brand-row { flex-direction: row; gap: 10px; }
+      .brand-row svg { width: 26px; height: 26px; flex-shrink: 0; }
+      .sheet-head h1 { font-size: clamp(44px,12.6vw,88px); }
+      .cv-section { margin-top: 44px; }
+      .cv-label { font-size: clamp(32px, 8vw, 48px); gap: 10px; }
+      .stack-row { display: block; }
+      .cv-bar { gap: 6px; padding-block: 8px; min-height: 62px; }
+      .cv-btn, .cv-back { font-size: 13px; padding-inline: 6px; }
+      .cv-tools { gap: 6px; }
+    }
+    @media screen and (max-width: 490px) {
+      .cv-bar { padding-inline: 10px; justify-content: center; flex-wrap: wrap; }
+      .cv-back { margin-right: auto; }
+      .cv-tools { display: contents; }
+      .cv-btn, .lang-switch button, .cv-back { font-size: 12px; }
+      .lang-switch button { min-width: 34px; padding-inline: 6px; }
+    }
+    @media screen and (max-width: 360px) {
+      .cv-bar { padding-inline: 6px; gap: 4px; }
+      .cv-btn,.cv-back { padding-inline: 4px; }
+      .cv-back { position: relative; width: 34px; }
+      .cv-back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .cv-back::before { content: "←"; font-size: 22px; }
+    }
+    @media screen and (max-height: 470px) { .cv-bar { position: relative; } }
+    @media (prefers-reduced-motion: reduce) { .mineral i, .mesh { display: none; } }
   </style>
 </head>
 <body>
+  <a class="skip" href="#resume"><span data-lang="ru">К резюме</span><span data-lang="en">Skip to résumé</span></a>
   <header class="cv-bar">
     <a class="cv-back" href="index.html">
       <span data-lang="ru">← На сайт</span>
@@ -373,7 +509,30 @@
     </div>
   </header>
 
-  <main class="sheet">
+  <div class="folio">
+  <aside class="specimen" aria-label="Разделы / Contents">
+    <div class="mineral" aria-hidden="true">
+      <img src="assets/cliff.webp" width="640" height="960" alt="">
+      <svg viewBox="-160 -195 320 390" fill="none" stroke="currentColor">
+        <g opacity=".35"><circle r="147"/><circle r="141" stroke-dasharray="1 7" stroke-width="5"/>
+          <path d="M-158 0h32M126 0h32M0-168v40M0 128v40"/></g>
+      </svg>
+      <svg class="mesh" viewBox="-160 -195 320 390" fill="none" stroke="currentColor">
+      </svg>
+      <i></i>
+    </div>
+    <nav aria-label="Разделы резюме / Résumé contents"><a href="#experience"><b aria-hidden="true">01</b> <span data-lang="ru">Опыт</span>
+          <span data-lang="en">Experience</span></a>
+      <a href="#projects"><b aria-hidden="true">02</b> <span data-lang="ru">Ключевые проекты</span>
+          <span data-lang="en">Selected Projects</span></a>
+      <a href="#stack"><b aria-hidden="true">03</b> <span data-lang="ru">Стек</span>
+          <span data-lang="en">Technical Stack</span></a>
+      <a href="#education"><b aria-hidden="true">04</b> <span data-lang="ru">Образование</span>
+          <span data-lang="en">Education</span></a>
+      <a href="#research"><b aria-hidden="true">05</b> <span data-lang="ru">Аппаратные исследования</span>
+          <span data-lang="en">Hardware &amp; RF</span></a></nav>
+  </aside>
+  <main class="sheet" id="resume" tabindex="-1">
     <header class="sheet-head">
       <div>
         <div class="brand-row">
@@ -412,7 +571,7 @@
 
     <div class="cv-grid">
       <div>
-        <section class="cv-section">
+        <section class="cv-section" id="experience" tabindex="-1">
           <h2 class="cv-label" data-lang="ru">Опыт</h2>
           <h2 class="cv-label" data-lang="en">Experience</h2>
 
@@ -448,7 +607,7 @@
           </article>
         </section>
 
-        <section class="cv-section">
+        <section class="cv-section" id="projects" tabindex="-1">
           <h2 class="cv-label" data-lang="ru">Ключевые проекты</h2>
           <h2 class="cv-label" data-lang="en">Selected Projects</h2>
 
@@ -494,7 +653,7 @@
       </div>
 
       <aside>
-        <section class="cv-section">
+        <section class="cv-section" id="stack" tabindex="-1">
           <h2 class="cv-label" data-lang="ru">Стек</h2>
           <h2 class="cv-label" data-lang="en">Technical Stack</h2>
           <dl class="stack-list">
@@ -526,14 +685,14 @@
           </dl>
         </section>
 
-        <section class="cv-section">
+        <section class="cv-section" id="education" tabindex="-1">
           <h2 class="cv-label" data-lang="ru">Образование</h2>
           <h2 class="cv-label" data-lang="en">Education</h2>
           <p class="plain-note" data-lang="ru"><strong>ITHUB College, Москва</strong><br>Информационная безопасность (2 курс). Сети TCP/IP, Active Directory, криптография, 152-ФЗ.</p>
           <p class="plain-note" data-lang="en"><strong>ITHUB College, Moscow</strong><br>Information Security (Year 2). TCP/IP networking, Active Directory, cryptography, compliance.</p>
         </section>
 
-        <section class="cv-section">
+        <section class="cv-section" id="research" tabindex="-1">
           <h2 class="cv-label" data-lang="ru">Аппаратные исследования</h2>
           <h2 class="cv-label" data-lang="en">Hardware &amp; RF</h2>
           <p class="plain-note" data-lang="ru">Беспроводные протоколы Sub-GHz, NFC и BLE; практические эксперименты с LilyGO T-Embed CC1101 (Bruce).</p>
@@ -548,6 +707,7 @@
       <span data-lang="en">Timofey · Moscow</span>
     </footer>
   </main>
+  </div>
 
   <script>
     (() => {
@@ -560,9 +720,80 @@
         btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === next)));
         if (pdfLink) pdfLink.href = next === 'en' ? 'cv/tim-cv-en.pdf' : 'cv/tim-cv-ru.pdf';
       }
+      const nav = [...document.querySelectorAll('.specimen nav a')];
+      const chapters = nav.map(a => document.getElementById(a.hash.slice(1)));
+      const bar = document.querySelector('.cv-bar');
+      const stone = document.querySelector('.mineral');
+      const mesh = stone.querySelector('.mesh');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const slim = matchMedia('(max-width: 820px), (max-height: 470px)');
+      let frame = 0, lastCut = -1;
+      const clamp = n => Math.max(0, Math.min(1, n));
+
+      // A tapered quartz prism. Each ring has a separate centre, pitch and radius.
+      const rings = [[-164, 3, 22], [-101, 72, -12], [-16, 89, 13], [84, 58, -12], [157, 6, -26]];
+      const facets = [];
+      for (let j = 1; j < rings.length; j++) {
+        for (let i = 0; i < 7; i++) {
+          const face = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          mesh.append(face);
+          facets.push({face, j, i});
+        }
+      }
+      function project(p) {
+        const points = rings.map(([y,r,dx],j) => Array.from({length:7}, (_,i) => {
+          const a = 2*Math.PI*i/7 + j*.17 + p*2.35;
+          const k = 500/(500 - r*Math.sin(a));
+          return [(dx + r*Math.cos(a))*k, y*k];
+        }));
+        for (const {face,j,i} of facets) {
+          const next = (i+1)%7;
+          const a = points[j][i], b = points[j][next];
+          const c = points[j-1][next], d = points[j-1][i];
+          face.setAttribute('points', [a,b,c,d].map(pair => pair.map(n => n.toFixed(2)).join(',')).join(' '));
+          face.setAttribute('opacity', a[0] > b[0] ? '.95' : '.27');
+          face.setAttribute('fill', a[0] > b[0] ? 'rgba(175,215,243,.09)' : 'none');
+        }
+      }
+
+      function render() {
+        frame = 0;
+        const h = bar.offsetHeight;
+        root.style.setProperty('--bar', h + 'px');
+        const p = clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight));
+        root.style.setProperty('--read', p);
+        const line = h + (innerHeight - h)*.33;
+        const tops = chapters.map(section => section.getBoundingClientRect().top);
+        const active = p >= .997 ? chapters.length-1 : tops.findLastIndex(top => top <= line);
+        nav.forEach((link,i) => {
+          if (active === i) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+        const f = reduce.matches ? 0 : slim.matches ? clamp(scrollY / stone.offsetHeight) : p;
+        stone.style.setProperty('--cut', (100*f)+'%');
+        stone.style.setProperty('--edge', (100-100*f)+'%');
+        stone.style.setProperty('--scanning', Math.min(1, f*12, (1-f)*12));
+        if (f > 0 && f !== lastCut) project(f);
+        lastCut = f;
+      }
+      function queue() {
+        if (!frame && !document.hidden) frame = requestAnimationFrame(render);
+      }
+      new ResizeObserver(queue).observe(document.querySelector('.sheet'));
+      window.addEventListener('scroll', queue, {passive:true});
+      window.addEventListener('resize', queue);
+      window.addEventListener('pageshow', queue);
+      reduce.addEventListener('change', queue);
+      document.addEventListener('visibilitychange', queue);
+      document.fonts.ready.then(queue);
+      render();
+
       const params = new URLSearchParams(location.search);
       if (params.get('lang') === 'en') setLang('en');
-      btns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+      btns.forEach(b => b.addEventListener('click', () => {
+        setLang(b.dataset.setLang);
+        queue();
+      }));
     })();
   </script>
 </body>
