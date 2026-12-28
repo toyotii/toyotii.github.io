@@ -7,9 +7,9 @@
   <title>Тимофей - сайты и Telegram-боты от идеи до реализации</title>
   <meta name="description" content="Тимофей: сайты, Telegram-боты и приложения внутри Telegram от идеи до полной реализации и запуска.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="style.css?v=5">
-  <script src="scene.js?v=6" defer></script>
-  <script src="site.js?v=5" defer></script>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script src="scene.js?v=8" defer></script>
+  <script src="site.js?v=8" defer></script>
 </head>
 <body>
   <header class="site-header" id="top">
@@ -41,7 +41,17 @@
 
   <main>
     <section class="hero" aria-labelledby="name">
+      <div class="hero-pin">
       <div class="stage">
+        <div class="optics" aria-hidden="true">
+          <svg viewBox="-500 -500 1000 1000" fill="none" stroke="currentColor">
+            <circle r="471" opacity=".42"/>
+            <circle r="460" stroke-width="10" stroke-dasharray="1.5 10.04"/>
+            <circle r="450" stroke-width="22" stroke-dasharray="2 115.81"/>
+            <path d="M-500 0h85M500 0h-85M0-500v85M0 500v-85" stroke-width="2"/>
+            <circle class="scan" r="471" pathLength="100" stroke-width="3" stroke-dasharray="5 45"/>
+          </svg>
+        </div>
         <div class="rig">
           <h1 id="name" class="scene-title"><span>ОТ ИДЕИ</span><span>ДО РЕАЛИЗАЦИИ</span></h1>
           <img class="rock left" src="assets/graphite.webp" alt="">
@@ -54,11 +64,23 @@
             <a href="#contact"><span>Связь</span></a>
           </nav>
         </div>
+        <div class="lens-showcase" hidden inert>
+          <div class="lens-product">
+            <img src="assets/fitbro-demo.webp" width="390" height="780" alt="" decoding="async">
+          </div>
+          <div class="lens-copy">
+            <p>02 / 03 <span>Приложение в Telegram</span></p>
+            <h2>FitBro</h2>
+            <a href="#work/fitness">Смотреть проект <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+        <div class="lens-track" aria-hidden="true"><i></i></div>
       </div>
 
       <div class="legend">
         <span>Тимофей · сайты, Telegram-боты и запуск под ключ</span>
         <a href="#contact">Обсудить задачу <span aria-hidden="true">↓</span></a>
+      </div>
       </div>
     </section>
 
@@ -70,7 +92,7 @@
         </div>
         <div class="bio">
           <div class="bio-media">
-            <img class="mineral-cut" src="assets/cliff.webp" alt="Тёмный базальтовый утёс с прожилками кварца">
+            <img class="mineral-cut" src="assets/cliff.webp" loading="lazy" decoding="async" alt="Тёмный базальтовый утёс с прожилками кварца">
           </div>
           <div class="bio-copy">
             <p class="lead">Я Тимофей. Делаю сайты и Telegram-ботов под задачу: от идеи до полной реализации и запуска в работу.</p>
@@ -107,13 +129,15 @@
 
       <section id="work" class="section-block" aria-labelledby="work-heading">
         <div class="section-head">
-          <h2 id="work-heading">Мои проекты</h2>
-          <small class="section-meta" id="work-counter">Проект 1 из 3</small>
+          <h2 id="work-heading" tabindex="-1">Мои проекты</h2>
+          <span id="case-warning" role="status" hidden>Проект не найден. Открыт первый в каталоге.</span>
+          <button type="button" class="case-share" aria-live="polite">Скопировать ссылку</button>
         </div>
+        <input id="manual-link" aria-label="Ссылка на проект для копирования" readonly hidden>
         <div class="projects">
           <figure class="laptop" data-kind="site" data-mode="ui">
             <div class="laptop-stage">
-              <img src="assets/notebook.webp" alt="Ноутбук из тёмного графита с кварцевыми прожилками на скальной породе">
+              <img src="assets/notebook.webp" loading="lazy" decoding="async" alt="Ноутбук из тёмного графита с кварцевыми прожилками на скальной породе">
               <div class="screen" data-ui>
                 <div class="screen-caption" aria-hidden="true">
                   <strong class="cap-title"></strong>
@@ -121,7 +145,7 @@
                   <span class="cap-note"></span>
                 </div>
                 <div class="screen-frame">
-                  <img src="assets/set-community.webp" alt="Главная страница СЕТЬ Лидеров">
+                  <img src="assets/set-community.webp" loading="lazy" decoding="async" alt="Главная страница СЕТЬ Лидеров">
                 </div>
                 <div class="screen-blueprint" aria-hidden="true">
                   <div class="bp-head">
@@ -139,9 +163,9 @@
               <div class="carousel-bar">
                 <button type="button" class="car-btn car-prev" aria-label="Предыдущий проект">←</button>
                 <div class="car-dots" role="tablist" aria-label="Выбор проекта">
-                  <button type="button" class="car-dot" data-index="0" role="tab" aria-selected="true" aria-label="Проект 1: СЕТЬ Лидеров"></button>
-                  <button type="button" class="car-dot" data-index="1" role="tab" aria-selected="false" aria-label="Проект 2: FitBro"></button>
-                  <button type="button" class="car-dot" data-index="2" role="tab" aria-selected="false" aria-label="Проект 3: CDB"></button>
+                  <button type="button" class="car-dot" data-index="0" role="tab" aria-controls="panel-forum" aria-selected="true" aria-label="Проект 1: СЕТЬ Лидеров"></button>
+                  <button type="button" class="car-dot" data-index="1" role="tab" aria-controls="panel-fitness" aria-selected="false" aria-label="Проект 2: FitBro"></button>
+                  <button type="button" class="car-dot" data-index="2" role="tab" aria-controls="panel-schedule" aria-selected="false" aria-label="Проект 3: CDB"></button>
                   <span class="car-count">1 / 3</span>
                 </div>
                 <button type="button" class="car-btn car-next" aria-label="Следующий проект">→</button>
@@ -158,13 +182,14 @@
 
           <div class="case-col">
             <div class="case-tabs" role="tablist" aria-label="Быстрый выбор проекта">
-              <button type="button" class="case-tab" data-index="0" role="tab" aria-selected="true"><span>01</span> СЕТЬ Лидеров</button>
-              <button type="button" class="case-tab" data-index="1" role="tab" aria-selected="false"><span>02</span> FitBro</button>
-              <button type="button" class="case-tab" data-index="2" role="tab" aria-selected="false"><span>03</span> CDB</button>
+              <button type="button" class="case-tab" data-index="0" role="tab" aria-controls="panel-forum" aria-selected="true"><span>01</span> СЕТЬ Лидеров</button>
+              <button type="button" class="case-tab" data-index="1" role="tab" aria-controls="panel-fitness" aria-selected="false"><span>02</span> FitBro</button>
+              <button type="button" class="case-tab" data-index="2" role="tab" aria-controls="panel-schedule" aria-selected="false"><span>03</span> CDB</button>
             </div>
             <div class="case-stage" aria-live="polite">
               <article
                 class="case-card is-active"
+                data-case="forum" id="panel-forum" role="tabpanel" aria-labelledby="title-forum"
                 data-kind="site"
                 data-screen="set-community.webp"
                 data-alt="Главная страница СЕТЬ Лидеров"
@@ -174,12 +199,13 @@
                 data-stack="Python · Telegram Bot API · SQLite · Docker"
                 data-proof1="Проверка типа и размера файлов до отправки в API"
                 data-proof2="Корректная обработка ошибок сервера в админке">
-                <p class="case-kicker">01 · Сайт и бот для бизнес-клуба</p>
-                <h3>СЕТЬ Лидеров</h3>
-                <p>Сделал систему регистрации на форум и Telegram-бота для участников клуба. Бот сам рассылает приглашения, напоминает о встречах и передает вопросы в поддержку - команда больше не разбирает заявки вручную.</p>
+                <div class="case-heading"><span class="case-number" aria-hidden="true">01</span>
+                  <p class="case-kicker">Сайт и бот для бизнес-клуба</p>
+                <h3 id="title-forum">СЕТЬ Лидеров</h3>
+                </div>
+                <p>На сайте участник регистрируется на форум. В Telegram получает приглашения, напоминания о встречах и может задать вопрос команде.</p>
                 <dl class="case-facts">
-                  <div><dt>Формат</dt><dd>Сайт + Telegram-бот</dd></div>
-                  <div><dt>Результат</dt><dd>Регистрация и рассылки без ручной обработки</dd></div>
+                  <div><dt>Деталь</dt><dd>Форма проверяет тип и размер файлов до отправки.</dd></div>
                 </dl>
                 <div class="case-links">
                   <a class="case-link" href="https://xn----9sbdlc3cadvedif3g9b.xn--p1ai/" target="_blank" rel="noopener">Открыть сайт <span aria-hidden="true">↗</span></a>
@@ -189,6 +215,7 @@
 
               <article
                 class="case-card"
+                data-case="fitness" id="panel-fitness" role="tabpanel" aria-labelledby="title-fitness"
                 data-kind="mobile"
                 data-screen="fitbro-demo.webp"
                 data-alt="Дневник питания FitBro"
@@ -200,12 +227,13 @@
                 data-stack="Python · aiohttp · aiogram · SQLite · JavaScript"
                 data-proof1="Серверная проверка подписи Telegram initData"
                 data-proof2="Офлайн-очередь досылает записи после восстановления сети">
-                <p class="case-kicker">02 · Приложение внутри Telegram</p>
-                <h3>FitBro</h3>
-                <p>Дневник питания и тренировок, который открывается прямо в Telegram без скачивания из App Store. Можно сфотографировать еду или отсканировать штрихкод - приложение само посчитает калории и покажет прогресс дня.</p>
+                <div class="case-heading"><span class="case-number" aria-hidden="true">02</span>
+                  <p class="case-kicker">Приложение внутри Telegram</p>
+                <h3 id="title-fitness">FitBro</h3>
+                </div>
+                <p>Дневник питания и тренировок внутри Telegram. Запись о еде можно добавить по фотографии или штрихкоду и сразу увидеть итог дня.</p>
                 <dl class="case-facts">
-                  <div><dt>Формат</dt><dd>Мини-приложение внутри Telegram</dd></div>
-                  <div><dt>Результат</dt><dd>Подсчет калорий по фото и штрихкоду за секунды</dd></div>
+                  <div><dt>Деталь</dt><dd>Если связь пропала, дневник отправит записи после подключения.</dd></div>
                 </dl>
                 <div class="case-links">
                   <a class="case-link" href="https://t.me/your_fitbro_bot" target="_blank" rel="noopener">Открыть в Telegram <span aria-hidden="true">↗</span></a>
@@ -215,6 +243,7 @@
 
               <article
                 class="case-card"
+                data-case="schedule" id="panel-schedule" role="tabpanel" aria-labelledby="title-schedule"
                 data-kind="schedule"
                 data-screen="cdb-week.webp"
                 data-alt="Недельное расписание CDB"
@@ -226,12 +255,13 @@
                 data-stack="Python · aiogram · APScheduler · SQLite · iCal"
                 data-proof1="Правки расписания подхватываются автоматически"
                 data-proof2="Публичное ядро yandex-calendar-timetable под MIT">
-                <p class="case-kicker">03 · Бот расписания для студентов</p>
-                <h3>CDB</h3>
-                <p>Бот сам подтягивает актуальное расписание вуза, собирает всю неделю в одну удобную картинку и напоминает перед каждой парой. Обновления приходят автоматически, без ручных таблиц.</p>
+                <div class="case-heading"><span class="case-number" aria-hidden="true">03</span>
+                  <p class="case-kicker">Бот расписания для студентов</p>
+                <h3 id="title-schedule">CDB</h3>
+                </div>
+                <p>Бот собирает неделю в одну картинку и напоминает о каждой паре. Изменения в расписании подхватывает автоматически.</p>
                 <dl class="case-facts">
-                  <div><dt>Формат</dt><dd>Telegram-бот + открытый код</dd></div>
-                  <div><dt>Результат</dt><dd>Расписание и напоминания обновляются сами</dd></div>
+                  <div><dt>Деталь</dt><dd>Расписание можно перенести в календарь через iCal.</dd></div>
                 </dl>
                 <div class="case-links">
                   <a class="case-link" href="https://t.me/CDB_official_bot" target="_blank" rel="noopener">Открыть в Telegram <span aria-hidden="true">↗</span></a>
@@ -240,14 +270,14 @@
                 </div>
               </article>
             </div>
-            <p class="cases-extra">Нужны технические детали и еще проекты? <a href="cv.html">Все собрано в резюме <span aria-hidden="true">↗</span></a></p>
+            <p class="cases-extra"><a href="cv.html">Другие работы в резюме <span aria-hidden="true">↗</span></a></p>
           </div>
         </div>
       </section>
 
       <section id="contact" class="contact" aria-labelledby="contact-heading">
         <div class="contact-aside">
-          <img class="fragments" src="assets/fragments.webp" alt="Осколки графита и кристалл дымчатого кварца">
+          <img class="fragments" src="assets/fragments.webp" loading="lazy" decoding="async" alt="Осколки графита и кристалл дымчатого кварца">
           <div class="contact-meta">
             <h2 id="contact-heading">Заказать проект</h2>
             <p class="contact-note">Отвечаю в Telegram в течение дня. Можно без ТЗ, просто опишите идею своими словами.</p>
@@ -269,6 +299,10 @@
             <button type="button" class="topic-chip" data-topic="Приложение в Telegram" aria-pressed="false">Приложение в Telegram</button>
             <button type="button" class="topic-chip" data-topic="Другая задача" aria-pressed="false">Другая задача</button>
           </div>
+          <div class="brief-reference" hidden>
+            <span></span>
+            <button type="button">Убрать пример</button>
+          </div>
           <div class="fields">
             <label>
               <span>Имя</span>
@@ -287,6 +321,7 @@
             <a class="btn-mail" href="mailto:titbob000@gmail.com">или на почту</a>
           </div>
           <p class="status" role="status" aria-live="polite"></p>
+          <textarea id="manual-brief" rows="5" readonly hidden aria-label="Текст брифа для копирования"></textarea>
         </form>
       </section>
     </div>

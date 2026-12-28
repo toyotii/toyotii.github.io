@@ -16,15 +16,7 @@
       await navigator.clipboard.writeText(text);
       return true;
     } catch {
-      const tmp = document.createElement('textarea');
-      tmp.value = text;
-      tmp.setAttribute('readonly', '');
-      tmp.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-      document.body.appendChild(tmp);
-      tmp.select();
-      const ok = document.execCommand('copy');
-      tmp.remove();
-      return ok;
+      return false;
     }
   }
 
@@ -42,32 +34,37 @@
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const hash = link.getAttribute('href');
+      let hash = link.getAttribute('href');
+      const selected = cards.findIndex(card => caseHash(card) === hash);
+      if (selected !== -1) goToProject(selected, 1, false);
+      if (hash === '#work' && cards.length) hash = caseHash(cards[activeIndex]);
       if (!hash) return;
       event.preventDefault();
       if (link.dataset.selectTopic) {
         const chip = document.querySelector(`.topic-chip[data-topic="${link.dataset.selectTopic}"]`);
         if (chip) chip.click();
+        const card = link.closest('.case-card');
+        if (card) {
+          if (location.hash !== caseHash(card)) history.pushState(null, '', caseHash(card));
+          setReference(card);
+        }
       }
       if (location.hash !== hash) {
         history.pushState(null, '', hash);
       }
-      openTarget(hash, true);
-      const target = document.getElementById(hash.slice(1));
+      const id = hash.startsWith('#work/') ? 'work' : hash.slice(1);
+      if (link.dataset.selectTopic) {
+        form.scrollIntoView({ behavior: quiet.matches ? 'auto' : 'smooth', block: 'start' });
+      } else openTarget('#' + id, true);
+      const target = document.getElementById(id);
       if (!target) return;
-      const focusable = target.querySelector('input, button, a') || target;
+      const focusable = (link.dataset.selectTopic && target.querySelector('[name="person"]'))
+        || (id === 'work' && document.getElementById('work-heading'))
+        || target.querySelector('input, button, a') || target;
       if (focusable === target) target.tabIndex = -1;
       focusable.focus({ preventScroll: true });
     });
   });
-
-  window.addEventListener('popstate', () => {
-    if (location.hash) openTarget(location.hash, true);
-  });
-
-  if (location.hash) {
-    openTarget(location.hash, true);
-  }
 
   // Horizontal Project Carousel + Laptop Showcase + Architectural Blueprint
   const workSection = document.getElementById('work');
@@ -77,7 +74,26 @@
   const prevBtn = document.querySelector('.car-prev');
   const nextBtn = document.querySelector('.car-next');
   const carCount = document.querySelector('.car-count');
-  const workCounter = document.getElementById('work-counter');
+  const caseHash = card => '#work/' + card.dataset.case;
+  const share = document.querySelector('.case-share');
+  const manualLink = document.getElementById('manual-link');
+  const reference = document.querySelector('.brief-reference');
+  const manualBrief = document.getElementById('manual-brief');
+
+  function setReference(card) {
+    reference.hidden = !card;
+    reference.querySelector('span').textContent = card ? 'Пример: ' + card.querySelector('h3').textContent : '';
+    manualBrief.hidden = true;
+    manualBrief.value = '';
+    form.querySelector('.status').textContent = '';
+  }
+
+  function selectForCopy(field, text) {
+    field.value = text;
+    field.hidden = false;
+    field.focus();
+    field.select();
+  }
   const laptop = document.querySelector('.laptop');
   const laptopStage = laptop ? laptop.querySelector('.laptop-stage') : null;
   const caseStage = document.querySelector('.case-stage');
@@ -146,14 +162,22 @@
     if (!cards.length) return;
     const len = cards.length;
     const idx = ((nextIndex % len) + len) % len;
-    activeIndex = idx;
     const item = cards[idx];
+    if (animate && location.hash !== caseHash(item)) history.pushState(null, '', caseHash(item));
+    activeIndex = idx;
+    manualLink.hidden = true;
+    share.textContent = 'Скопировать ссылку';
+    const warning = document.getElementById('case-warning');
+    if (warning) warning.hidden = true;
 
     cards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
-    dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === idx)));
-    caseTabs.forEach((t, i) => t.setAttribute('aria-selected', String(i === idx)));
+    for (const group of [dots, caseTabs]) {
+      group.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === idx));
+        tab.tabIndex = i === idx ? 0 : -1;
+      });
+    }
     if (carCount) carCount.textContent = `${idx + 1} / ${len}`;
-    if (workCounter) workCounter.textContent = `Проект ${idx + 1} из ${len}`;
 
     if (laptop && screenImg) {
       const { kind, screen, alt, title, meta, note } = item.dataset;
@@ -197,7 +221,28 @@
   }
 
   if (cards.length) {
+    function restoreProject() {
+      const idx = cards.findIndex(card => caseHash(card) === location.hash);
+      if (idx !== -1 || location.hash === '#work' || location.hash.startsWith('#work/')) {
+        goToProject(Math.max(0, idx), 1, false);
+        const warning = document.getElementById('case-warning');
+        if (warning) warning.hidden = idx !== -1 || location.hash === '#work';
+        openTarget('#work', true);
+      } else if (location.hash) openTarget(location.hash, true);
+    }
     goToProject(activeIndex, 1, false);
+    restoreProject();
+    window.addEventListener('hashchange', restoreProject);
+
+    share.addEventListener('click', async () => {
+      const card = cards[activeIndex];
+      const url = location.origin + location.pathname + caseHash(card);
+      const copied = await copyText(url);
+      if (cards[activeIndex] !== card) return;
+      share.textContent = copied ? 'Ссылка скопирована' : 'Скопируйте ссылку';
+      manualLink.hidden = true;
+      if (!copied) selectForCopy(manualLink, url);
+    });
     prevBtn?.addEventListener('click', () => goToProject(activeIndex - 1, -1, true));
     nextBtn?.addEventListener('click', () => goToProject(activeIndex + 1, 1, true));
     dots.forEach((dot, i) => {
@@ -214,13 +259,13 @@
     });
 
     workSection?.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        goToProject(activeIndex - 1, -1, true);
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        goToProject(activeIndex + 1, 1, true);
-      }
+      const group = dots.includes(e.target) ? dots : caseTabs;
+      if (!group.includes(e.target)) return;
+      const next = { ArrowLeft: activeIndex - 1, ArrowRight: activeIndex + 1, Home: 0, End: cards.length - 1 }[e.key];
+      if (!Number.isInteger(next)) return;
+      e.preventDefault();
+      goToProject(next, next < activeIndex ? -1 : 1);
+      group[activeIndex].focus({ preventScroll: true });
     });
 
     // Touch horizontal swipe without blocking vertical page scroll
@@ -281,6 +326,10 @@
     let copyTimer = 0;
     copyBtn.addEventListener('click', async () => {
       const copied = await copyText(copyBtn.dataset.email || '');
+      if (!copied && copyBtn.querySelector('span')) {
+        const selection = window.getSelection();
+        selection?.selectAllChildren(copyBtn.querySelector('span'));
+      }
       if (copyState) copyState.textContent = copied ? 'Скопировано' : 'Нажмите Ctrl+C';
       clearTimeout(copyTimer);
       copyTimer = setTimeout(() => {
@@ -303,7 +352,7 @@
     function buildBriefText() {
       const person = (personInput?.value || '').trim();
       const message = (messageInput?.value || '').trim();
-      return `Привет, Тимофей! Задача: ${activeTopic}.\n${message || 'Хочу обсудить проект.'}${person ? '\n- ' + person : ''}`;
+      return `Привет, Тимофей! Задача: ${activeTopic}.\n${reference.hidden ? '' : reference.querySelector('span').textContent + '\n'}${message || 'Хочу обсудить проект.'}${person ? '\n- ' + person : ''}`;
     }
 
     function syncMailHref() {
@@ -313,8 +362,19 @@
       mailLink.href = `mailto:titbob000@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildBriefText())}`;
     }
 
+    reference.querySelector('button').addEventListener('click', () => {
+      setReference(null);
+      syncMailHref();
+      messageInput.focus();
+    });
+    form.addEventListener('input', () => {
+      manualBrief.hidden = true;
+      manualBrief.value = '';
+      status.textContent = '';
+    });
     topicChips.forEach(chip => {
       chip.addEventListener('click', () => {
+        if (activeTopic !== chip.dataset.topic) setReference(null);
         activeTopic = chip.dataset.topic || activeTopic;
         topicChips.forEach(other => other.setAttribute('aria-pressed', String(other === chip)));
         syncMailHref();
@@ -336,15 +396,16 @@
       }
       const text = buildBriefText();
       const tgUrl = `https://t.me/becarefulx?text=${encodeURIComponent(text)}`;
-      form.dataset.lastTgUrl = tgUrl;
-      const win = window.open(tgUrl, '_blank', 'noopener,noreferrer');
-      status.textContent = win
-        ? 'Открыл Telegram с готовым брифом.'
-        : 'Если вкладка не открылась, скопируйте текст или нажмите @becarefulx.';
+      window.open(tgUrl, '_blank', 'noopener,noreferrer');
+      status.textContent = 'Если Telegram не открылся, скопируйте текст брифа.';
     });
 
     copyBriefBtn?.addEventListener('click', async () => {
-      const copied = await copyText(buildBriefText());
+      const text = buildBriefText();
+      const copied = await copyText(text);
+      if (text !== buildBriefText()) return;
+      manualBrief.hidden = true;
+      if (!copied) selectForCopy(manualBrief, text);
       status.textContent = copied ? 'Текст скопирован в буфер.' : 'Выделите и скопируйте текст вручную.';
     });
   }

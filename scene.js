@@ -9,6 +9,100 @@
   const links = [...stage.querySelectorAll('.anchors a')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
+  const hero = stage.closest('.hero');
+  const header = document.querySelector('.site-header');
+  const showcase = stage.querySelector('.lens-showcase');
+  const sample = showcase.querySelector('img');
+  const anchors = stage.querySelector('.anchors');
+  const pin = stage.closest('.hero-pin');
+  const narrow = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
+  let progress = 0, storyFrame = 0, storyVisible = true;
+  const clamp01 = value => Math.max(0, Math.min(1, value));
+
+  // Exact, reversible exposure windows. No accumulated scroll deltas or timers.
+  function exposure(p, from, to) {
+    const t = clamp01((p - from) / (to - from));
+    return t * t * (3 - 2 * t);
+  }
+
+  function expose() {
+    storyFrame = 0;
+    if (motion.matches || document.hidden || showcase.hidden) return;
+    const travel = hero.offsetHeight - pin.offsetHeight;
+    const p = clamp01((header.offsetHeight - hero.getBoundingClientRect().top) / Math.max(1, travel));
+    progress = p;
+    const split = exposure(p, .05, .44);
+    const zoom = exposure(p, .2, .66);
+    const iris = exposure(p, .43, .76);
+    const settle = exposure(p, .48, .84);
+    const copy = exposure(p, .65, .82);
+    const mobileLayout = narrow.matches;
+    const set = (key, value, unit = '') => stage.style.setProperty('--' + key, value.toFixed(4) + unit);
+    set('pass', p);
+    set('surface-alpha', 1 - exposure(p, .59, .76));
+    set('type-scale', 1 - .22 * split);
+    set('type-alpha', 1 - exposure(p, .14, .46));
+    set('left-drift', -120 * split, '%');
+    set('right-drift', 125 * split, '%');
+    set('poster', 1 - .87 * exposure(p, .25, .56));
+    set('nav-alpha', 1 - exposure(p, .04, .22));
+    set('turn', -16 + 78 * split, 'deg');
+    set('dial-alpha', (.25 + .42 * split) * (1 - zoom));
+    set('magnify', 1 + zoom * 2.25);
+    set('opening', 84 * iris, '%');
+    set('slide', mobileLayout ? 0 : -25 * (1 - settle), 'cqw');
+    set('lift', mobileLayout ? 17 * (1 - settle) : 0, 'cqh');
+    set('yaw', -34 + settle * 23, 'deg');
+    set('roll', -14 + settle * 18, 'deg');
+    set('dolly', 1 + (1 - settle) * 2.7);
+    set('rear-depth', 34 * (1 - settle), '%');
+    set('front-depth', -46 * (1 - settle), '%');
+    set('shine', 104 - settle * 113, '%');
+    set('glint', 4 * settle * (1 - settle));
+    set('caption', copy);
+    set('rise', (1 - copy) * 38, 'px');
+    anchors.inert = p >= .2;
+    showcase.inert = copy < .1;
+  }
+
+  function queueExposure() {
+    if (!storyFrame && storyVisible && !motion.matches && !document.hidden) {
+      storyFrame = requestAnimationFrame(expose);
+    }
+  }
+
+  function measure() {
+    const enabled = !motion.matches && CSS.supports('width', '1cqw') && innerHeight > 410;
+    hero.classList.toggle('is-story', enabled);
+    hero.style.setProperty('--pin-top', header.offsetHeight + 'px');
+    showcase.hidden = !enabled;
+    progress = 0;
+    if (enabled) expose();
+    else {
+      showcase.inert = true;
+      anchors.inert = false;
+    }
+  }
+
+  measure();
+  // A media override may update CSS without firing change on an existing MediaQueryList.
+  const preference = document.createElement('span');
+  preference.className = 'motion-probe';
+  preference.setAttribute('aria-hidden', 'true');
+  hero.append(preference);
+  const observer = new ResizeObserver(measure);
+  observer.observe(header);
+  observer.observe(preference);
+  motion.addEventListener('change', measure);
+  window.addEventListener('resize', measure);
+  window.addEventListener('pageshow', measure);
+  window.addEventListener('scroll', queueExposure, { passive: true });
+  document.addEventListener('visibilitychange', queueExposure);
+  new IntersectionObserver(([entry]) => {
+    storyVisible = entry.isIntersecting;
+    if (storyVisible) queueExposure();
+  }).observe(hero);
+
   const gl = canvas.getContext('webgl', {
     alpha: true,
     antialias: true,
@@ -33,6 +127,8 @@
   const fragmentSrc = `
     precision highp float;
     uniform sampler2D plate;
+    uniform sampler2D preview;
+    uniform float exposureLevel;
     uniform vec2 center;
     uniform vec2 radiusClip;
     uniform vec2 lightOffset;
@@ -173,7 +269,13 @@
       vec2 hitXY = pExitWorld.xy + dirWorld.xy * tPlane;
       vec2 hitLocal = hitXY * (2.65 / (0.92 * (3.35 - planeZ)));
       vec2 uv = (center + hitLocal * radiusClip) * 0.5 + 0.5;
-      return texture2D(plate, clamp(uv, 0.002, 0.998)).rgb;
+      vec3 background = texture2D(plate, clamp(uv, 0.002, 0.998)).rgb;
+      if (exposureLevel > 0.0 && shardId == 1.0) {
+        vec2 printUV = vec2(0.5, 0.58) + hitLocal * vec2(0.61, 0.305);
+        vec3 screen = texture2D(preview, clamp(printUV, 0.002, 0.998)).rgb;
+        return mix(background, screen, exposureLevel);
+      }
+      return background;
     }
 
     vec3 sampleSpectral(vec3 p1, vec3 rdL, vec3 n1, vec3 n2, float tIn, float ior, mat3 rotM, vec3 petrol, vec2 lOff) {
@@ -427,7 +529,7 @@
     }
     gl.useProgram(program);
     u = Object.fromEntries(
-      ['center', 'radiusClip', 'lightOffset', 'tilt', 'roll', 'yaw', 'focus', 'dimOthers', 'shardId', 'enter',
+      ['preview', 'exposureLevel', 'center', 'radiusClip', 'lightOffset', 'tilt', 'roll', 'yaw', 'focus', 'dimOthers', 'shardId', 'enter',
        'uPlanes', 'uChips2D', 'uScoopC', 'uScoopR', 'uCrack']
         .map(k => [k, gl.getUniformLocation(program, k)])
     );
@@ -436,6 +538,7 @@
     gl.enableVertexAttribArray(paramLoc);
     gl.vertexAttribPointer(paramLoc, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.uniform1i(u.preview, 1);
     programReady = true;
     return true;
   }
@@ -445,6 +548,26 @@
 
   const plateCanvas = document.createElement('canvas');
   const pCtx = plateCanvas.getContext('2d');
+  // A second optical plane, uploaded once. Never re-upload the backdrop on scroll.
+  const preview = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, preview);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.activeTexture(gl.TEXTURE0);
+  let previewReady = false;
+  sample.decode().then(() => {
+    gl.activeTexture(gl.TEXTURE1);
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sample);
+      previewReady = true;
+    } finally {
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    request();
+  }).catch(() => { /* File previews can forbid texture upload; the DOM screen stays available. */ });
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -521,6 +644,8 @@
   let active = -1;
   let px = 0, py = 0, dx = 0, dy = 0;
   let frame = 0, visible = true, clock = 0, last = 0, startTime = 0;
+  const mobile = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
+  let fullSpeedUntil = 0;
   const emph = [0, 0, 0];
   let anyHover = 0;
 
@@ -536,7 +661,7 @@
   });
 
   stage.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
+    if (motion.matches || e.pointerType !== 'mouse') return;
     const box = stage.getBoundingClientRect();
     px = (e.clientX - box.left) / Math.max(1, box.width) - 0.5;
     py = (e.clientY - box.top) / Math.max(1, box.height) - 0.5;
@@ -552,13 +677,19 @@
   function draw(now) {
     frame = 0;
     if (!visible || document.hidden) return;
+    // После вступления ограничиваем только фоновый дрейф, не ввод и не сборку шейдеров.
+    if (mobile.matches && !motion.matches && startTime && now - startTime > 800 &&
+        now > fullSpeedUntil && last && now - last < 49) {
+      schedule();
+      return;
+    }
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
     last = now;
     clock += motion.matches ? 0 : dt;
 
     const w = stage.clientWidth;
     const h = stage.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h || progress >= .76) return;
 
     const ratio = Math.min(devicePixelRatio || 1, 1.75);
     const targetW = Math.round(w * ratio);
@@ -577,13 +708,16 @@
     }
     if (!startTime) startTime = now;
 
-    const progress = motion.matches ? 0 : Math.min(1, scrollY / Math.max(1, innerHeight * 0.9));
-    const rawDisp = motion.matches ? 0 : Math.max(0, Math.min(1, scrollY / Math.max(1, innerHeight * 0.72)));
-    const disp = rawDisp * rawDisp * (3 - 2 * rawDisp);
+    const disp = exposure(progress, .05, .44);
+    const zoom = exposure(progress, .2, .66);
+    const ambient = 1 - exposure(progress, 0, .08);
+    gl.uniform1f(u.exposureLevel, previewReady ? exposure(progress, .19, .46) : 0);
     const follow = motion.matches ? 1 : 1 - Math.exp(-dt * 7.5);
     dx += (px - dx) * follow;
     dy += (py - dy) * follow;
 
+    dx *= ambient;
+    dy *= ambient;
     rig.style.setProperty('--dx', (dx * 10).toFixed(2) + 'px');
     rig.style.setProperty('--dy', (dy * 7 - progress * 18).toFixed(2) + 'px');
     rig.style.setProperty('--rx', (dx * -14).toFixed(2) + 'px');
@@ -623,34 +757,30 @@
       { dx: 0.150, dy: 0.035, dTilt: 0.42, dRoll: 0.36, dYaw: 0.56 }
     ];
 
-    const elapsedMs = now - startTime;
-    gl.uniform2f(u.lightOffset, motion.matches ? 0 : dx * 1.4, motion.matches ? 0 : dy * 1.4);
+    const elapsedMs = progress > .03 ? 1000 : now - startTime;
+    gl.uniform2f(u.lightOffset, motion.matches ? 0 : dx * 1.4 + disp * .64, motion.matches ? 0 : dy * 1.4 - zoom * .48);
 
     links.forEach((link, i) => {
+      const center = i === 1;
+      if (!center && disp === 1) return;
       const spec = coords[i];
       const vec = disperse[i];
       emph[i] += ((active === i ? 1 : 0) - emph[i]) * follow;
       const enterRaw = motion.matches ? 1 : Math.max(0, Math.min(1, (elapsedMs - i * 75) / 500));
       const enterEase = 1 - Math.pow(1 - enterRaw, 3);
-      const breath = motion.matches ? 0 : Math.sin(clock * 0.42 + i * 1.15);
+      emph[i] *= ambient;
+      const breath = motion.matches ? 0 : ambient * Math.sin(clock * 0.42 + i * 1.15);
 
-      const cx = spec.x + vec.dx * disp + (motion.matches ? 0 : dx * (0.011 + i * 0.003));
-      const cy = spec.y + vec.dy * disp + breath * 0.0055 + (motion.matches ? 0 : dy * (0.009 + i * 0.002)) + (1 - enterEase) * 0.025;
+      const cx = spec.x + (center ? 0 : vec.dx * 3.6) * disp + (motion.matches ? 0 : dx * (0.011 + i * 0.003));
+      const cy = spec.y + (center ? .48 - spec.y : vec.dy * 2) * disp + breath * 0.0055 + (motion.matches ? 0 : dy * (0.009 + i * 0.002)) + (1 - enterEase) * 0.025;
 
-      const rPx = baseRadiusPx * spec.rScale * (0.93 + 0.07 * enterEase) * (1 + emph[i] * 0.055) * (1 - disp * 0.08);
+      const rPx = baseRadiusPx * spec.rScale * (0.93 + 0.07 * enterEase) * (1 + emph[i] * 0.055) * (center ? 1 + 3.6 * zoom : 1 - disp * .22);
       const rxClip = (2 * rPx) / w;
       const ryClip = (2 * rPx) / h;
 
-      const tilt = spec.baseTilt + vec.dTilt * disp + breath * 0.05 + (motion.matches ? 0 : dy * 0.20 - emph[i] * 0.14) + (1 - enterEase) * 0.14;
+      const tilt = spec.baseTilt + (center ? -.22 : vec.dTilt) * disp + breath * 0.05 + (motion.matches ? 0 : dy * 0.20 - emph[i] * 0.14) + (1 - enterEase) * 0.14;
       const roll = spec.baseRoll + vec.dRoll * disp + (motion.matches ? 0 : dx * 0.08) + (1 - enterEase) * -0.08;
-      const yaw = spec.baseYaw + vec.dYaw * disp + (motion.matches ? 0 : dx * 0.24);
-
-      link.style.left = (cx * 100).toFixed(2) + '%';
-      link.style.top = (cy * 100).toFixed(2) + '%';
-      link.style.width = Math.round(rPx * 1.65) + 'px';
-      link.style.height = Math.round(rPx * 1.65 * Math.max(0.55, Math.cos(tilt))) + 'px';
-      link.style.opacity = motion.matches ? '1' : Math.max(0, 1 - disp * 1.55).toFixed(3);
-      link.style.pointerEvents = disp > 0.55 ? 'none' : '';
+      const yaw = spec.baseYaw + (center ? -.12 : vec.dYaw) * disp + (motion.matches ? 0 : dx * 0.24);
 
       const sh = SHARDS[i];
       gl.uniform3fv(u.uPlanes, sh.planes);
@@ -664,18 +794,23 @@
       gl.uniform1f(u.roll, roll);
       gl.uniform1f(u.yaw, yaw);
       gl.uniform1f(u.focus, emph[i]);
-      gl.uniform1f(u.dimOthers, anyHover);
+      gl.uniform1f(u.dimOthers, anyHover * ambient);
       gl.uniform1f(u.shardId, i);
-      gl.uniform1f(u.enter, enterEase * (1 - disp * 0.22));
+      gl.uniform1f(u.enter, enterEase * (center ? 1 : 1 - disp));
 
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
     });
 
     stage.classList.add('ready');
-    if (!motion.matches) request();
+    if (!motion.matches) schedule();
   }
 
   function request() {
+    fullSpeedUntil = performance.now() + 750;
+    schedule();
+  }
+
+  function schedule() {
     if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw);
   }
 
@@ -696,6 +831,7 @@
   }).observe(stage);
 
   motion.addEventListener('change', () => {
+    px = py = dx = dy = 0;
     plateDirty = true;
     request();
   });
@@ -705,7 +841,9 @@
     if (!document.hidden) request();
   });
 
+  stage.addEventListener('pointerdown', request, { passive: true });
   window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request);
 
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
