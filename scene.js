@@ -227,6 +227,8 @@
       // Subtle refractive step crease (non-glowing natural glass cleave)
       float cd = crackDist2D(p.xy);
       float crackStep = -0.0012 * exp(-pow(cd / 0.009, 2.0)) * smoothstep(0.03, 0.08, abs(p.z));
+      // Keep the glint, but flatten the groove under the illuminated print.
+      if (shardId == 1.0) crackStep *= 1.0 - smoothstep(0.0, 0.75, exposureLevel);
       return d + wallner + crackStep;
     }
 
@@ -398,6 +400,11 @@
         sC.b * 0.30 + sB.b * 0.70
       );
 
+      // Keep typography registered on the flat face. Retain dispersion at the cuts.
+      if (shardId == 1.0 && exposureLevel > 0.0) {
+        refracted = mix(refracted, sG, exposureLevel * (1.0 - dispMix));
+      }
+
       // Dual front + back Fresnel + smoked obsidian-crystal ND tint near label core
       float f1 = 0.04 + 0.96 * pow(clamp(1.0 - cosV, 0.0, 1.0), 4.0);
       float f2 = 0.04 + 0.96 * pow(clamp(1.0 - max(0.0, dot(-rdInG, -n2)), 0.0, 1.0), 3.2);
@@ -562,6 +569,14 @@
     gl.activeTexture(gl.TEXTURE1);
     try {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sample);
+      // Only the FitBro print is power-of-two. Filter its oblique edges in motion.
+      if (sample.naturalWidth === 1024 && sample.naturalHeight === 2048) {
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        const ext = gl.getExtension('EXT_texture_filter_anisotropic');
+        if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT,
+          Math.min(2, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      }
       previewReady = true;
     } finally {
       gl.activeTexture(gl.TEXTURE0);
